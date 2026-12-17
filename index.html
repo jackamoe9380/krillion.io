@@ -16,6 +16,7 @@
     button:hover { opacity: 0.92; }
     .log-item { padding: 0.65rem 0; border-bottom: 1px solid #1d4e75; font-size: 0.95rem; line-height: 1.4; }
     .gem-hint { color: #ffd166; font-size: 0.82rem; display: block; margin-top: 2px; }
+    .err-box { background: #591c27; color: #ffb3c1; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; margin-top: 0.5rem; }
     #end-actions { display: none; gap: 0.5rem; margin-top: 1rem; }
   </style>
 </head>
@@ -33,6 +34,7 @@
     </div>
 
     <h2 id="question">Loading dive...</h2>
+    <div id="error-msg" class="err-box" style="display:none;"></div>
 
     <form id="guess-form">
       <input id="guess-input" type="text" placeholder="Type an uncommon valid answer..." autocomplete="off" required />
@@ -48,7 +50,7 @@
   </div>
 
   <script>
-    const API_URL = "https://krillion-api.jackhallinean.workers.dev";
+    const API_URL = "https://workers.dev";
     const TIER_ICONS = {
       "Plankton": "⚪", "Too Clever": "🟡", "Schooler": "🔵",
       "Rare": "🟣", "Deep Cut": "🟠", "One in a Krillion": "👑"
@@ -56,9 +58,19 @@
 
     let prompts = [], current = 0, totalPoints = 0, startedAt = 0, timerId = null, history = [], currentMode = "daily", nextPrefetch = null;
 
+    function showError(msg) {
+      const box = document.getElementById("error-msg");
+      box.textContent = msg;
+      box.style.display = "block";
+      document.getElementById("guess-form").style.display = "none";
+    }
+
     async function fetchOneAIQuestion() {
       const res = await fetch(`${API_URL}/api/generate`, { method: "POST" });
       const data = await res.json();
+      if (!res.ok || !data.prompt) {
+        throw new Error(data.error || "Server returned an empty prompt");
+      }
       return data.prompt;
     }
 
@@ -67,71 +79,100 @@
       clearInterval(timerId);
       prompts = []; current = 0; totalPoints = 0; history = []; nextPrefetch = null;
       document.getElementById("log").innerHTML = "";
+      document.getElementById("error-msg").style.display = "none";
       document.getElementById("depth").textContent = "Depth: 0m";
       document.getElementById("end-actions").style.display = "none";
       document.getElementById("guess-form").style.display = "block";
       document.getElementById("btn-daily").classList.toggle("active", mode === "daily");
       document.getElementById("btn-ai").classList.toggle("active", mode === "ai");
 
-      if (mode === "daily") {
-        document.getElementById("question").textContent = "Loading Daily Dive...";
-        const today = new Date().toISOString().slice(0, 10);
-        const res = await fetch(`${API_URL}/api/daily?date=${today}`);
-        const data = await res.json();
-        prompts = data.prompts;
-        nextPrompt();
-      } else {
-        document.getElementById("question").textContent = "Generating a brand-new question...";
-        document.getElementById("guess-form").style.display = "none";
-        const first = await fetchOneAIQuestion();
-        prompts.push(first);
-        document.getElementById("guess-form").style.display = "block";
-        nextPrompt();
+      try {
+        if (mode === "daily") {
+          document.getElementById("question").textContent = "Loading Daily Dive...";
+          const today = new Date().toISOString().slice(0, 10);
+          const res = await fetch(`${API_URL}/api/daily?date=${today}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Failed to load Daily Dive");
+          prompts = data.prompts || [];
+          if (prompts.length === 0) {
+            document.getElementById("question").textContent = "No saved prompts yet!";
+            showError("Your database has 0 questions right now. Click '✨ Infinite AI Dive' above to auto-generate questions—they'll automatically populate Daily Dive too!");
+            return;
+          }
+          nextPrompt();
+        } else {
+          document.getElementById("question").textContent = "Generating a brand-new question...";
+          document.getElementById("guess-form").style.display = "none";
+          const first = await fetchOneAIQuestion();
+          prompts.push(first);
+          document.getElementById("guess-form").style.display = "block";
+          nextPrompt();
+        }
+      } catch (err) {
+        document.getElementById("question").textContent = "Could not load question";
+        showError("Error: " + err.message);
       }
     }
 
     async function nextPrompt() {
       clearInterval(timerId);
+      if (current >= prompts.length && currentMode === "daily") {
+        finishDive();
+        return;
+      }
       if (current >= 7) {
-        document.getElementById("progress").textContent = "Complete!";
-        document.getElementById("timer").textContent = "—";
-        document.getElementById("question").textContent = `Dive Complete! Final Depth: ${totalPoints * 10}m`;
-        document.getElementById("guess-form").style.display = "none";
-        document.getElementById("end-actions").style.display = "flex";
+        finishDive();
         return;
       }
 
-      // In AI mode, fetch the next unique question if not already prefetched
-      if (currentMode === "ai" && !prompts[current]) {
-        document.getElementById("question").textContent = "Generating next unique question...";
-        document.getElementById("guess-form").style.display = "none";
-        const q = nextPrefetch ? await nextPrefetch : await fetchOneAIQuestion();
-        prompts[current] = q;
-        nextPrefetch = null;
-        document.getElementById("guess-form").style.display = "block";
+      try {
+        if (currentMode === "ai" && !prompts[current]) {
+          document.getElementById("question").textContent = "Generating next unique question...";
+          document.getElementById("guess-form").style.display = "none";
+          const q = nextPrefetch ? await nextPrefetch : await fetchOneAIQuestion();
+          prompts[current] = q;
+          nextPrefetch = null;
+          document.getElementById("guess-form").style.display = "block";
+        }
+
+        if (currentMode === "ai" && current + 1 < 7 && !nextPrefetch) {
+          nextPrefetch = fetchOneAIQuestion().catch(() => null);
+        }
+
+        const activePrompt = prompts[current];
+        if (!activePrompt) throw new Error("Prompt data was missing.");
+
+        const totalCount = currentMode === "daily" ? prompts.length : 7;
+        document.getElementById("progress").textContent = `Prompt ${current + 1} / ${totalCount}`;
+        document.getElementById("question").textContent = activePrompt.question;
+        document.getElementById("guess-input").value = "";
+        document.getElementById("guess-input").focus();
+        startedAt = Date.now();
+
+        timerId = setInterval(() => {
+          const left = Math.max(0, 25 - Math.floor((Date.now() - startedAt) / 1000));
+          document.getElementById("timer").textContent = `${left}s`;
+          if (left === 0) submitGuess("");
+        }, 250);
+      } catch (err) {
+        document.getElementById("question").textContent = "Generation stopped";
+        showError("Error: " + err.message);
       }
+    }
 
-      // Start prefetching the NEXT AI question in the background while player thinks
-      if (currentMode === "ai" && current + 1 < 7 && !nextPrefetch) {
-        nextPrefetch = fetchOneAIQuestion();
-      }
-
-      document.getElementById("progress").textContent = `Prompt ${current + 1} / 7`;
-      document.getElementById("question").textContent = prompts[current].question;
-      document.getElementById("guess-input").value = "";
-      document.getElementById("guess-input").focus();
-      startedAt = Date.now();
-
-      timerId = setInterval(() => {
-        const left = Math.max(0, 25 - Math.floor((Date.now() - startedAt) / 1000));
-        document.getElementById("timer").textContent = `${left}s`;
-        if (left === 0) submitGuess("");
-      }, 250);
+    function finishDive() {
+      document.getElementById("progress").textContent = "Complete!";
+      document.getElementById("timer").textContent = "—";
+      document.getElementById("question").textContent = `Dive Complete! Final Depth: ${totalPoints * 10}m`;
+      document.getElementById("guess-form").style.display = "none";
+      document.getElementById("end-actions").style.display = "flex";
     }
 
     async function submitGuess(guess) {
       clearInterval(timerId);
       const prompt = prompts[current];
+      if (!prompt) return;
+
       const res = await fetch(`${API_URL}/api/guess`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

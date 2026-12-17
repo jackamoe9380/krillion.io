@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Dive Trivia</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #071928; color: #f0f8ff; display: flex; justify-content: center; padding: 2rem; }
+    .card { max-width: 480px; width: 100%; background: #0d2b45; padding: 1.5rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    input, button { width: 100%; padding: 0.75rem; margin-top: 0.75rem; border-radius: 8px; border: none; font-size: 1rem; box-sizing: border-box; }
+    button { background: #00b4d8; color: #03045e; font-weight: bold; cursor: pointer; }
+    .meta { display: flex; justify-content: space-between; color: #90e0ef; font-weight: bold; }
+    .log-item { padding: 0.5rem 0; border-bottom: 1px solid #1d4e75; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="meta">
+      <span id="depth">Depth: 0m</span>
+      <span id="timer">25s</span>
+    </div>
+    <h2 id="question">Loading dive...</h2>
+    <form id="guess-form">
+      <input id="guess-input" type="text" placeholder="Type an uncommon valid answer..." autocomplete="off" required />
+      <button type="submit">Dive!</button>
+    </form>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://krillion-api.jackhallinean.workers.dev/";
+    let prompts = [], current = 0, totalPoints = 0, startedAt = 0, timerId = null;
+
+    async function init() {
+      const res = await fetch(`${API_URL}/api/daily?date=2026-12-17`);
+      const data = await res.json();
+      prompts = data.prompts;
+      nextPrompt();
+    }
+
+    function nextPrompt() {
+      clearInterval(timerId);
+      if (current >= prompts.length) {
+        document.getElementById("question").textContent = `Dive Complete! Final Depth: ${totalPoints * 10}m`;
+        document.getElementById("guess-form").style.display = "none";
+        return;
+      }
+      document.getElementById("question").textContent = prompts[current].question;
+      document.getElementById("guess-input").value = "";
+      document.getElementById("guess-input").focus();
+      startedAt = Date.now();
+
+      timerId = setInterval(() => {
+        const left = Math.max(0, 25 - Math.floor((Date.now() - startedAt) / 1000));
+        document.getElementById("timer").textContent = `${left}s`;
+        if (left === 0) submitGuess("");
+      }, 250);
+    }
+
+    async function submitGuess(guess) {
+      clearInterval(timerId);
+      const prompt = prompts[current];
+      const res = await fetch(`${API_URL}/api/guess`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ promptId: prompt.id, guess, startedAt })
+      });
+      const result = await res.json();
+      totalPoints += result.points || 0;
+      document.getElementById("depth").textContent = `Depth: ${totalPoints * 10}m`;
+
+      const row = document.createElement("div");
+      row.className = "log-item";
+      row.textContent = result.valid
+        ? `✅ ${result.canonical} — ${result.tier} (+${result.points * 10}m)`
+        : `❌ ${guess || "No answer"} — ${result.reason}`;
+      document.getElementById("log").prepend(row);
+
+      current++;
+      nextPrompt();
+    }
+
+    document.getElementById("guess-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitGuess(document.getElementById("guess-input").value);
+    });
+
+    init();
+  </script>
+</body>
+</html>

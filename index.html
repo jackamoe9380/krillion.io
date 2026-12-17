@@ -202,6 +202,7 @@ b.style.animationDelay = (Math.random() * 8) + "s";
 bubbleContainer.appendChild(b);
 }
 let prompts = [], current = 0, totalPoints = 0, startedAt = 0, timerId = null, history = [], currentMode = "daily", nextPrefetch = null, isChecking = false, pendingSuggestion = "";
+
 function updateOceanDepth(meters) {
 document.getElementById("depth").textContent = meters.toLocaleString() + " m";
 document.getElementById("meter-depth").textContent = meters + "m";

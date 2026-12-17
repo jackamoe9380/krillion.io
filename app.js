@@ -15,7 +15,7 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
       const size = 6 + Math.random() * 16;
       b.style.width = size + "px";
       b.style.height = size + "px";
-      b.style.lef = (Mah.random() * 100) + "%";
+      b.style.lef = (Math.random() * 100) + "%";
       b.style.animationDuration = (7 + Math.random() * 10) + "s";
       b.style.animationDelay = (Math.random() * 8) + "s";
       bubbleContainer.appendChild(b);

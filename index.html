@@ -3,216 +3,430 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Dive Trivia</title>
+  <title>KRILLION — Daily Dive</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #071928; color: #f0f8ff; display: flex; justify-content: center; padding: 2rem 1rem; margin: 0; }
-    .card { max-width: 500px; width: 100%; background: #0d2b45; padding: 1.5rem; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; color: #90e0ef; font-weight: bold; margin-bottom: 0.5rem; }
+    :root { --bg-top: #04395e; --bg-bottom: #011627; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: #f0f8ff;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: background 1.2s ease;
+      overflow-x: hidden;
+    }
+    .sun-rays {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: repeating-linear-gradient(105deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 40px, transparent 40px, transparent 110px);
+    }
+    .bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .bubble {
+      position: absolute; bottom: -30px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), rgba(0,245,212,0.1));
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.6; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-110vh) translateX(25px); opacity: 0; }
+    }
+    .layout { position: relative; z-index: 1; display: flex; gap: 1.25rem; max-width: 660px; width: 100%; align-items: stretch; }
+    .card {
+      flex: 1; background: rgba(6, 30, 52, 0.85); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 245, 212, 0.25); padding: 1.5rem; border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .brand h1 {
+      margin: 0; font-size: 1.45rem; letter-spacing: 0.14em; font-weight: 900;
+      background: linear-gradient(90deg, #00f5d4, #90e0ef);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .zone-pill {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.3rem 0.65rem; border-radius: 999px;
+      background: rgba(0, 245, 212, 0.14); border: 1px solid rgba(0, 245, 212, 0.35); color: #00f5d4;
+    }
     .mode-btns { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .mode-btns button { margin-top: 0; background: #164266; color: #caf0f8; font-size: 0.85rem; padding: 0.55rem; }
-    .mode-btns button.active { background: #00b4d8; color: #03045e; }
-    input, button { width: 100%; padding: 0.8rem; margin-top: 0.75rem; border-radius: 8px; border: none; font-size: 1rem; box-sizing: border-box; }
-    button { background: #00b4d8; color: #03045e; font-weight: bold; cursor: pointer; }
-    button:hover { opacity: 0.92; }
-    .log-item { padding: 0.65rem 0; border-bottom: 1px solid #1d4e75; font-size: 0.95rem; line-height: 1.4; }
-    .gem-hint { color: #ffd166; font-size: 0.82rem; display: block; margin-top: 2px; }
-    .err-box { background: #591c27; color: #ffb3c1; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; margin-top: 0.5rem; }
-    #end-actions { display: none; gap: 0.5rem; margin-top: 1rem; }
+    .mode-btns button {
+      flex: 1; background: rgba(16, 58, 92, 0.75); color: #ade8f4;
+      border: 1px solid rgba(144, 224, 239, 0.2); font-size: 0.85rem; padding: 0.6rem;
+      border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .mode-btns button.active { background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #02182b; border-color: transparent; }
+    .top-bar { display: flex; justify-content: space-between; color: #90e0ef; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .timer-track { width: 100%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-bottom: 1.1rem; }
+    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #00bbf9); transition: width 0.2s linear; }
+    #question { font-size: 1.25rem; line-height: 1.4; margin: 0 0 1rem 0; color: #ffffff; }
+    input {
+      width: 100%; padding: 0.85rem 1rem; border-radius: 10px;
+      border: 2px solid rgba(0, 245, 212, 0.3); background: rgba(2, 20, 36, 0.9);
+      color: #ffffff; font-size: 1rem; outline: none;
+    }
+    input:focus { border-color: #00f5d4; }
+    input.invalid-flash { border-color: #ff4d6d; animation: shake 0.3s ease; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .submit-btn {
+      width: 100%; padding: 0.85rem; margin-top: 0.65rem; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #02182b;
+      font-size: 1rem; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.55; cursor: wait; }
+    .retry-hint { color: #ff8fa3; font-size: 0.88rem; font-weight: 600; margin-top: 0.45rem; min-height: 1.2rem; }
+    .confirm-box {
+      background: rgba(11, 57, 84, 0.95); border: 1px solid #00f5d4;
+      border-radius: 12px; padding: 0.85rem; margin-bottom: 0.85rem; display: none;
+    }
+    .confirm-box p { margin: 0 0 0.6rem 0; font-size: 0.95rem; color: #e0fbfc; }
+    .confirm-btns { display: flex; gap: 0.5rem; }
+    .confirm-btns button { flex: 1; padding: 0.55rem; border-radius: 8px; border: none; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .btn-accept { background: #06d6a0; color: #022b22; }
+    .btn-deny { background: #ef476f; color: #ffffff; }
+    #log { margin-top: 1.1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .log-item { background: rgba(3, 22, 38, 0.75); border: 1px solid rgba(144, 224, 239, 0.15); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.92rem; }
+    .log-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .tier-badge { font-size: 0.74rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 999px; text-transform: uppercase; }
+    .tier-Plankton { background: #334155; color: #e2e8f0; }
+    .tier-TooClever { background: #854d0e; color: #fef08a; }
+    .tier-Schooler { background: #0369a1; color: #bae6fd; }
+    .tier-Rare { background: #6b21a8; color: #f3e8ff; }
+    .tier-DeepCut { background: #c2410c; color: #ffedd5; }
+    .tier-OneinaKrillion { background: linear-gradient(90deg, #f59e0b, #fde047); color: #422006; }
+    .gem-hint { color: #ffd166; font-size: 0.8rem; display: block; margin-top: 0.35rem; }
+    .err-box { background: #591c27; color: #ffb3c1; padding: 0.75rem; border-radius: 10px; font-size: 0.9rem; margin-bottom: 0.75rem; }
+    #end-actions { display: none; gap: 0.5rem; margin-top: 0.75rem; }
+    #end-actions button { flex: 1; padding: 0.75rem; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; background: #00f5d4; color: #02182b; }
+    #end-actions button.secondary { background: #164266; color: #caf0f8; }
+    .depth-meter {
+      width: 68px; background: rgba(6, 30, 52, 0.85); backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 245, 212, 0.25); border-radius: 18px; padding: 0.85rem 0.4rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .meter-label { font-size: 0.65rem; font-weight: 800; color: #90e0ef; text-transform: uppercase; }
+    .meter-track {
+      position: relative; width: 14px; flex: 1; margin: 0.6rem 0;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 25%, #1e3a8a 55%, #0f172a 85%, #020617 100%);
+      border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .diver-icon {
+      position: absolute; left: 50%; top: 0%; transform: translate(-50%, -50%);
+      font-size: 1.35rem; transition: top 0.7s ease;
+    }
+    .meter-depth { font-size: 0.75rem; font-weight: 800; color: #00f5d4; }
+    @media (max-width: 560px) {
+      .layout { flex-direction: column; }
+      .depth-meter { width: 100%; flex-direction: row; padding: 0.65rem 1rem; }
+      .meter-track { height: 12px; width: auto; flex: 1; margin: 0 0.75rem; background: linear-gradient(90deg, #38bdf8, #1e3a8a, #020617); }
+      .diver-icon { top: 50%; left: 0%; transition: left 0.7s ease; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="mode-btns">
-      <button id="btn-daily" class="active" onclick="startGame('daily')">📅 Daily Dive</button>
-      <button id="btn-ai" onclick="startGame('ai')">✨ Infinite</button>
+  <div class="sun-rays"></div>
+  <div class="bubbles" id="bubbles"></div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="brand">
+        <h1>🦐 KRILLION</h1>
+        <span id="zone-pill" class="zone-pill">Sunlight Zone</span>
+      </div>
+
+      <div class="mode-btns">
+        <button id="btn-daily" class="active" onclick="startGame('daily')">📅 Daily Dive</button>
+        <button id="btn-ai" onclick="startGame('ai')">✨ Infinite AI Dive</button>
+      </div>
+
+      <div class="top-bar">
+        <span id="progress">Prompt 1 / 7</span>
+        <span id="depth">0 m</span>
+        <span id="timer">25s</span>
+      </div>
+      <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+
+      <h2 id="question">Preparing dive...</h2>
+      <div id="error-msg" class="err-box" style="display:none;"></div>
+
+      <div id="confirm-box" class="confirm-box">
+        <p id="confirm-text">Did you mean <strong>...</strong>?</p>
+        <div class="confirm-btns">
+          <button type="button" class="btn-accept" onclick="acceptSuggestion()">✅ Accept</button>
+          <button type="button" class="btn-deny" onclick="denySuggestion()">❌ Deny</button>
+        </div>
+      </div>
+
+      <form id="guess-form">
+        <input id="guess-input" type="text" placeholder="Type an uncommon valid answer..." autocomplete="off" required />
+        <div id="retry-hint" class="retry-hint"></div>
+        <button id="submit-btn" class="submit-btn" type="submit">DIVE</button>
+      </form>
+
+      <div id="end-actions">
+        <button onclick="copyShare()">📋 Share Dive Log</button>
+        <button class="secondary" onclick="startGame('ai')">✨ New Infinite Dive</button>
+      </div>
+
+      <div id="log"></div>
     </div>
 
-    <div class="top-bar">
-      <span id="progress">Prompt 1 / 7</span>
-      <span id="depth">Depth: 0m</span>
-      <span id="timer">25s</span>
+    <div class="depth-meter">
+      <span class="meter-label">0m</span>
+      <div class="meter-track"><div id="diver-icon" class="diver-icon">🦐</div></div>
+      <span id="meter-depth" class="meter-depth">0m</span>
     </div>
-
-    <h2 id="question">Loading dive...</h2>
-    <div id="error-msg" class="err-box" style="display:none;"></div>
-
-    <form id="guess-form">
-      <input id="guess-input" type="text" placeholder="Type an uncommon valid answer..." autocomplete="off" required />
-      <button type="submit">Dive!</button>
-    </form>
-
-    <div id="end-actions">
-      <button onclick="copyShare()">📋 Copy Dive Log</button>
-      <button onclick="startGame('ai')">✨ Play Another Unique Dive</button>
-    </div>
-
-    <div id="log"></div>
   </div>
 
   <script>
-    const API_URL = "https://krillion-api.jackhallinean.workers.dev";
+    const API_URL = "https://workers.dev";
     const TIER_ICONS = {
       "Plankton": "⚪", "Too Clever": "🟡", "Schooler": "🔵",
       "Rare": "🟣", "Deep Cut": "🟠", "One in a Krillion": "👑"
     };
 
-    let prompts = [], current = 0, totalPoints = 0, startedAt = 0, timerId = null, history = [], currentMode = "daily", nextPrefetch = null;
-
-    function showError(msg) {
-      const box = document.getElementById("error-msg");
-      box.textContent = msg;
-      box.style.display = "block";
-      document.getElementById("guess-form").style.display = "none";
-    }
-
-    async function fetchOneAIQuestion() {
-      const res = await fetch(`${API_URL}/api/generate`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok || !data.prompt) {
-        throw new Error(data.error || "Server returned an empty prompt");
-      }
-      return data.prompt;
-    }
-
-    async function startGame(mode) {
-      currentMode = mode;
-      clearInterval(timerId);
-      prompts = []; current = 0; totalPoints = 0; history = []; nextPrefetch = null;
-      document.getElementById("log").innerHTML = "";
-      document.getElementById("error-msg").style.display = "none";
-      document.getElementById("depth").textContent = "Depth: 0m";
-      document.getElementById("end-actions").style.display = "none";
-      document.getElementById("guess-form").style.display = "block";
-      document.getElementById("btn-daily").classList.toggle("active", mode === "daily");
-      document.getElementById("btn-ai").classList.toggle("active", mode === "ai");
-
-      try {
-        if (mode === "daily") {
-          document.getElementById("question").textContent = "Loading Daily Dive...";
-          const today = new Date().toISOString().slice(0, 10);
-          const res = await fetch(`${API_URL}/api/daily?date=${today}`);
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || "Failed to load Daily Dive");
-          prompts = data.prompts || [];
-          if (prompts.length === 0) {
-            document.getElementById("question").textContent = "No saved prompts yet!";
-            showError("Your database has 0 questions right now. Click '✨ Infinite AI Dive' above to auto-generate questions—they'll automatically populate Daily Dive too!");
-            return;
-          }
-          nextPrompt();
-        } else {
-          document.getElementById("question").textContent = "Generating a brand-new question...";
-          document.getElementById("guess-form").style.display = "none";
-          const first = await fetchOneAIQuestion();
-          prompts.push(first);
-          document.getElementById("guess-form").style.display = "block";
-          nextPrompt();
-        }
-      } catch (err) {
-        document.getElementById("question").textContent = "Could not load question";
-        showError("Error: " + err.message);
-      }
-    }
-
-    async function nextPrompt() {
-      clearInterval(timerId);
-      if (current >= prompts.length && currentMode === "daily") {
-        finishDive();
-        return;
-      }
-      if (current >= 7) {
-        finishDive();
-        return;
-      }
-
-      try {
-        if (currentMode === "ai" && !prompts[current]) {
-          document.getElementById("question").textContent = "Generating next unique question...";
-          document.getElementById("guess-form").style.display = "none";
-          const q = nextPrefetch ? await nextPrefetch : await fetchOneAIQuestion();
-          prompts[current] = q;
-          nextPrefetch = null;
-          document.getElementById("guess-form").style.display = "block";
-        }
-
-        if (currentMode === "ai" && current + 1 < 7 && !nextPrefetch) {
-          nextPrefetch = fetchOneAIQuestion().catch(() => null);
-        }
-
-        const activePrompt = prompts[current];
-        if (!activePrompt) throw new Error("Prompt data was missing.");
-
-        const totalCount = currentMode === "daily" ? prompts.length : 7;
-        document.getElementById("progress").textContent = `Prompt ${current + 1} / ${totalCount}`;
-        document.getElementById("question").textContent = activePrompt.question;
-        document.getElementById("guess-input").value = "";
-        document.getElementById("guess-input").focus();
-        startedAt = Date.now();
-
-        timerId = setInterval(() => {
-          const left = Math.max(0, 25 - Math.floor((Date.now() - startedAt) / 1000));
-          document.getElementById("timer").textContent = `${left}s`;
-          if (left === 0) submitGuess("");
-        }, 250);
-      } catch (err) {
-        document.getElementById("question").textContent = "Generation stopped";
-        showError("Error: " + err.message);
-      }
-    }
-
-    function finishDive() {
-      document.getElementById("progress").textContent = "Complete!";
-      document.getElementById("timer").textContent = "—";
-      document.getElementById("question").textContent = `Dive Complete! Final Depth: ${totalPoints * 10}m`;
-      document.getElementById("guess-form").style.display = "none";
-      document.getElementById("end-actions").style.display = "flex";
-    }
-
-    async function submitGuess(guess) {
-      clearInterval(timerId);
-      const prompt = prompts[current];
-      if (!prompt) return;
-
-      const res = await fetch(`${API_URL}/api/guess`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ promptId: prompt.id, guess, startedAt })
-      });
-      const result = await res.json();
-      totalPoints += result.points || 0;
-      document.getElementById("depth").textContent = `Depth: ${totalPoints * 10}m`;
-
-      const icon = result.valid ? (TIER_ICONS[result.tier] || "✅") : "❌";
-      history.push(icon);
-
-      const row = document.createElement("div");
-      row.className = "log-item";
-      row.innerHTML = result.valid
-        ? `${icon} <strong>${result.canonical}</strong> — ${result.tier} (+${result.points * 10}m)`
-        : `❌ <strong>${guess || "Time's up"}</strong> — ${result.reason}`;
-
-      if (result.bestGem && result.tier !== "One in a Krillion") {
-        row.innerHTML += `<span class="gem-hint">👑 One in a Krillion example: ${result.bestGem}</span>`;
-      }
-
-      document.getElementById("log").prepend(row);
-      current++;
-      nextPrompt();
-    }
-
-    function copyShare() {
-      const label = currentMode === "daily" ? "Daily Dive" : "Infinite AI Dive";
-      const text = `🌊 ${label} — ${totalPoints * 10}m\n${history.join(" ")}`;
-      navigator.clipboard.writeText(text);
-      alert("Dive log copied to clipboard!");
-    }
-
-    document.getElementById("guess-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      submitGuess(document.getElementById("guess-input").value);
-    });
-
-    startGame("daily");
-  </script>
-</body>
-</html>
+    const bubbleContainer = document.getElementById("bubbles");
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement("div");
+b.className = "bubble";
+const size = 6 + Math.random() * 16;
+b.style.width = size + "px";
+b.style.height = size + "px";
+b.style.left = (Math.random() * 100) + "%";
+b.style.animationDuration = (7 + Math.random() * 10) + "s";
+b.style.animationDelay = (Math.random() * 8) + "s";
+bubbleContainer.appendChild(b);
+}
+let prompts = [], current = 0, totalPoints = 0, startedAt = 0, timerId = null, history = [], currentMode = "daily", nextPrefetch = null, isChecking = false, pendingSuggestion = "";
+function updateOceanDepth(meters) {
+document.getElementById("depth").textContent = meters.toLocaleString() + " m";
+document.getElementById("meter-depth").textContent = meters + "m";
+const pct = Math.min(100, (meters / 7000) * 100);
+const diver = document.getElementById("diver-icon");
+if (window.innerWidth <= 560) {
+diver.style.left = pct + "%"; diver.style.top = "50%";
+} else {
+diver.style.top = pct + "%"; diver.style.left = "50%";
+}
+const root = document.documentElement.style;
+const zone = document.getElementById("zone-pill");
+if (meters < 500) {
+zone.textContent = "Sunlight Zone"; root.setProperty("--bg-top", "#04395e"); root.setProperty("--bg-bottom", "#011627");
+} else if (meters < 1500) {
+zone.textContent = "Twilight Zone"; root.setProperty("--bg-top", "#03254c"); root.setProperty("--bg-bottom", "#010b19");
+} else if (meters < 3500) {
+zone.textContent = "Midnight Zone"; root.setProperty("--bg-top", "#0a1128"); root.setProperty("--bg-bottom", "#000510");
+} else {
+zone.textContent = "Abyssal Trench"; root.setProperty("--bg-top", "#090418"); root.setProperty("--bg-bottom", "#000000");
+}
+}
+function showError(msg) {
+const box = document.getElementById("error-msg");
+box.textContent = msg; box.style.display = "block";
+document.getElementById("guess-form").style.display = "none";
+document.getElementById("confirm-box").style.display = "none";
+}
+function hideConfirm() {
+pendingSuggestion = "";
+document.getElementById("confirm-box").style.display = "none";
+}
+function acceptSuggestion() {
+if (!pendingSuggestion) return;
+const chosen = pendingSuggestion;
+hideConfirm();
+submitGuess(chosen, true);
+}
+function denySuggestion() {
+hideConfirm();
+const input = document.getElementById("guess-input");
+document.getElementById("retry-hint").textContent = "Autocorrect denied — type another answer!";
+input.value = ""; input.focus();
+}
+document.addEventListener("keydown", (e) => {
+if (!pendingSuggestion) return;
+if (e.key === "Enter") { e.preventDefault(); acceptSuggestion(); }
+if (e.key === "Escape") { e.preventDefault(); denySuggestion(); }
+});
+async function fetchOneAIQuestion() {
+const res = await fetch(API_URL + "/api/generate", { method: "POST" });
+const data = await res.json();
+if (!res.ok || !data.prompt) throw new Error(data.error || "Server returned an empty prompt");
+return data.prompt;
+}
+async function startGame(mode) {
+currentMode = mode; clearInterval(timerId); hideConfirm();
+prompts = []; current = 0; totalPoints = 0; history = []; nextPrefetch = null; isChecking = false;
+updateOceanDepth(0);
+document.getElementById("log").innerHTML = "";
+document.getElementById("error-msg").style.display = "none";
+document.getElementById("retry-hint").textContent = "";
+document.getElementById("end-actions").style.display = "none";
+document.getElementById("guess-form").style.display = "block";
+document.getElementById("timer-fill").style.width = "100%";
+document.getElementById("btn-daily").classList.toggle("active", mode === "daily");
+document.getElementById("btn-ai").classList.toggle("active", mode === "ai");
+try {
+if (mode === "daily") {
+document.getElementById("question").textContent = "Loading Daily Dive...";
+const today = new Date().toISOString().slice(0, 10);
+const res = await fetch(API_URL + "/api/daily?date=" + today);
+const data = await res.json();
+if (!res.ok) throw new Error(data.error || "Failed to load Daily Dive");
+prompts = data.prompts || [];
+if (prompts.length === 0) {
+document.getElementById("question").textContent = "No saved prompts yet!";
+showError("Click '✨ Infinite AI Dive' above to auto-generate fresh questions!");
+return;
+}
+nextPrompt();
+} else {
+document.getElementById("question").textContent = "Charting new waters...";
+document.getElementById("guess-form").style.display = "none";
+const first = await fetchOneAIQuestion();
+prompts.push(first);
+document.getElementById("guess-form").style.display = "block";
+nextPrompt();
+}
+} catch (err) {
+document.getElementById("question").textContent = "Could not load question";
+showError("Error: " + err.message);
+}
+}
+async function nextPrompt() {
+clearInterval(timerId); hideConfirm(); isChecking = false;
+const input = document.getElementById("guess-input");
+const btn = document.getElementById("submit-btn");
+const hint = document.getElementById("retry-hint");
+const fill = document.getElementById("timer-fill");
+input.classList.remove("invalid-flash");
+hint.textContent = ""; btn.disabled = false; btn.textContent = "DIVE";
+fill.style.width = "100%"; fill.style.background = "linear-gradient(90deg, #00f5d4, #00bbf9)";
+if ((currentMode === "daily" && current >= prompts.length) || current >= 7) {
+finishDive(); return;
+}
+try {
+if (currentMode === "ai" && !prompts[current]) {
+document.getElementById("question").textContent = "Charting next depth...";
+document.getElementById("guess-form").style.display = "none";
+const q = nextPrefetch ? await nextPrefetch : await fetchOneAIQuestion();
+prompts[current] = q; nextPrefetch = null;
+document.getElementById("guess-form").style.display = "block";
+}
+if (currentMode === "ai" && current + 1 < 7 && !nextPrefetch) {
+nextPrefetch = fetchOneAIQuestion().catch(() => null);
+}
+const activePrompt = prompts[current];
+if (!activePrompt) throw new Error("Prompt data was missing.");
+const totalCount = currentMode === "daily" ? prompts.length : 7;
+document.getElementById("progress").textContent = "Prompt " + (current + 1) + " / " + totalCount;
+document.getElementById("question").textContent = activePrompt.question;
+input.value = ""; input.focus(); startedAt = Date.now();
+timerId = setInterval(() => {
+const remainingMs = Math.max(0, 25000 - (Date.now() - startedAt));
+const left = Math.ceil(remainingMs / 1000);
+document.getElementById("timer").textContent = left + "s";
+fill.style.width = ((remainingMs / 25000) * 100) + "%";
+if (left <= 6) fill.style.background = "#ff4d6d";
+if (remainingMs === 0) { clearInterval(timerId); handleTimeout(); }
+}, 100);
+} catch (err) {
+document.getElementById("question").textContent = "Generation stopped";
+showError("Error: " + err.message);
+}
+}
+function finishDive() {
+hideConfirm();
+document.getElementById("progress").textContent = "Dive Complete";
+document.getElementById("timer").textContent = "—";
+document.getElementById("timer-fill").style.width = "0%";
+document.getElementById("question").textContent = "Final Depth Reached: " + (totalPoints * 10).toLocaleString() + " m";
+document.getElementById("guess-form").style.display = "none";
+document.getElementById("end-actions").style.display = "flex";
+}
+async function handleTimeout() {
+hideConfirm();
+const prompt = prompts[current];
+if (!prompt) return;
+history.push("❌");
+let gemText = "";
+try {
+const res = await fetch(API_URL + "/api/guess", {
+method: "POST", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ promptId: prompt.id, guess: "", startedAt })
+});
+const data = await res.json();
+if (data.bestGem) gemText = '👑 One in a Krillion: ' + data.bestGem + '';
+} catch (_) {}
+const row = document.createElement("div");
+row.className = "log-item";
+row.innerHTML = '❌ Out of oxygen!0m' + gemText;
+document.getElementById("log").prepend(row);
+current++; nextPrompt();
+}
+async function submitGuess(guess, confirmed = false) {
+const prompt = prompts[current];
+const trimmed = guess.trim();
+if (!prompt || !trimmed || isChecking) return;
+hideConfirm(); isChecking = true;
+const input = document.getElementById("guess-input");
+const btn = document.getElementById("submit-btn");
+const hint = document.getElementById("retry-hint");
+input.classList.remove("invalid-flash");
+btn.disabled = true; btn.textContent = "SCANNING...";
+try {
+const res = await fetch(API_URL + "/api/guess", {
+method: "POST", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ promptId: prompt.id, guess: trimmed, startedAt, confirmed })
+});
+const result = await res.json();
+if (Date.now() - startedAt >= 25000 && !result.valid) return;
+if (result.needsConfirm && result.suggestion) {
+isChecking = false; btn.disabled = false; btn.textContent = "DIVE"; hint.textContent = "";
+pendingSuggestion = result.suggestion;
+document.getElementById("confirm-text").innerHTML = "Did you mean " + result.suggestion + "?";
+document.getElementById("confirm-box").style.display = "block";
+return;
+}
+if (!result.valid) {
+isChecking = false; btn.disabled = false; btn.textContent = "DIVE";
+void input.offsetWidth;
+input.classList.add("invalid-flash");
+hint.textContent = '❌ "' + trimmed + '" wasn't recognized — keep guessing!';
+input.value = ""; input.focus();
+return;
+}
+clearInterval(timerId);
+totalPoints += result.points || 0;
+updateOceanDepth(totalPoints * 10);
+const icon = TIER_ICONS[result.tier] || "✅";
+const tierClass = "tier-" + result.tier.replace(/\s+/g, "");
+history.push(icon);
+const row = document.createElement("div");
+row.className = "log-item";
+let html = '' + icon + ' ' + result.canonical + '' + result.tier + ' +' + (result.points * 10) + 'm';
+if (result.bestGem && result.tier !== "One in a Krillion") {
+html += '👑 One in a Krillion: ' + result.bestGem + '';
+}
+row.innerHTML = html;
+document.getElementById("log").prepend(row);
+current++; nextPrompt();
+} catch (err) {
+isChecking = false; btn.disabled = false; btn.textContent = "DIVE";
+hint.textContent = "⚠️ Sonar glitch — try submitting again!";
+}
+}
+function copyShare() {
+const label = currentMode === "daily" ? "Daily Dive" : "Infinite AI Dive";
+const text = "🦐 KRILLION (" + label + ") — " + (totalPoints * 10).toLocaleString() + "m\n" + history.join(" ");
+navigator.clipboard.writeText(text);
+alert("Dive log copied to clipboard!");
+}
+document.getElementById("guess-form").addEventListener("submit", (e) => {
+e.preventDefault();
+submitGuess(document.getElementById("guess-input").value, false);
+});
+startGame("daily");

@@ -1,140 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KRILLION — Daily Dive</title>
-  <style>
-    :root { --bg-top: #04395e; --bg-bottom: #011627; }
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      color: #f0f8ff;
-      min-height: 100vh;
-      margin: 0;
-      padding: 1.5rem 1rem 3rem;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      transition: background 1.2s ease;
-      overflow-x: hidden;
-    }
-    .sun-rays {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background: repeating-linear-gradient(105deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 40px, transparent 40px, transparent 110px);
-    }
-    .bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-    .bubble {
-      position: absolute; bottom: -30px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), rgba(0,245,212,0.1));
-      animation: rise linear infinite;
-    }
-    @keyframes rise {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      15% { opacity: 0.6; }
-      85% { opacity: 0.4; }
-      100% { transform: translateY(-110vh) translateX(25px); opacity: 0; }
-    }
-    .layout { position: relative; z-index: 1; display: flex; gap: 1.25rem; max-width: 660px; width: 100%; align-items: stretch; }
-    .card {
-      flex: 1; background: rgba(6, 30, 52, 0.85); backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 245, 212, 0.25); padding: 1.5rem; border-radius: 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-    }
-    .brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .brand h1 {
-      margin: 0; font-size: 1.45rem; letter-spacing: 0.14em; font-weight: 900;
-      background: linear-gradient(90deg, #00f5d4, #90e0ef);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .zone-pill {
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      padding: 0.3rem 0.65rem; border-radius: 999px;
-      background: rgba(0, 245, 212, 0.14); border: 1px solid rgba(0, 245, 212, 0.35); color: #00f5d4;
-    }
-    .mode-btns { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .mode-btns button {
-      flex: 1; background: rgba(16, 58, 92, 0.75); color: #ade8f4;
-      border: 1px solid rgba(144, 224, 239, 0.2); font-size: 0.85rem; padding: 0.6rem;
-      border-radius: 10px; font-weight: 700; cursor: pointer;
-    }
-    .mode-btns button.active { background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #02182b; border-color: transparent; }
-    .top-bar { display: flex; justify-content: space-between; color: #90e0ef; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.45rem; }
-    .timer-track { width: 100%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-bottom: 1.1rem; }
-    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #00bbf9); transition: width 0.2s linear; }
-    #question { font-size: 1.25rem; line-height: 1.4; margin: 0 0 1rem 0; color: #ffffff; }
-    input {
-      width: 100%; padding: 0.85rem 1rem; border-radius: 10px;
-      border: 2px solid rgba(0, 245, 212, 0.3); background: rgba(2, 20, 36, 0.9);
-      color: #ffffff; font-size: 1rem; outline: none;
-    }
-    input:focus { border-color: #00f5d4; }
-    input.invalid-flash { border-color: #ff4d6d; animation: shake 0.3s ease; }
-    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-    .submit-btn {
-      width: 100%; padding: 0.85rem; margin-top: 0.65rem; border-radius: 10px; border: none;
-      background: linear-gradient(135deg, #00f5d4, #00bbf9); color: #02182b;
-      font-size: 1rem; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
-    }
-    .submit-btn:disabled { opacity: 0.55; cursor: wait; }
-    .retry-hint { color: #ff8fa3; font-size: 0.88rem; font-weight: 600; margin-top: 0.45rem; min-height: 1.2rem; }
-    .confirm-box {
-      background: rgba(11, 57, 84, 0.95); border: 1px solid #00f5d4;
-      border-radius: 12px; padding: 0.85rem; margin-bottom: 0.85rem; display: none;
-    }
-    .confirm-box p { margin: 0 0 0.6rem 0; font-size: 0.95rem; color: #e0fbfc; }
-    .confirm-btns { display: flex; gap: 0.5rem; }
-    .confirm-btns button { flex: 1; padding: 0.55rem; border-radius: 8px; border: none; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
-    .btn-accept { background: #06d6a0; color: #022b22; }
-    .btn-deny { background: #ef476f; color: #ffffff; }
-    #log { margin-top: 1.1rem; display: flex; flex-direction: column; gap: 0.55rem; }
-    .log-item { background: rgba(3, 22, 38, 0.75); border: 1px solid rgba(144, 224, 239, 0.15); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.92rem; }
-    .log-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-    .tier-badge { font-size: 0.74rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 999px; text-transform: uppercase; }
-    .tier-Plankton { background: #334155; color: #e2e8f0; }
-    .tier-TooClever { background: #854d0e; color: #fef08a; }
-    .tier-Schooler { background: #0369a1; color: #bae6fd; }
-    .tier-Rare { background: #6b21a8; color: #f3e8ff; }
-    .tier-DeepCut { background: #c2410c; color: #ffedd5; }
-    .tier-OneinaKrillion { background: linear-gradient(90deg, #f59e0b, #fde047); color: #422006; }
-    .gem-hint { color: #ffd166; font-size: 0.8rem; display: block; margin-top: 0.35rem; }
-    .err-box { background: #591c27; color: #ffb3c1; padding: 0.75rem; border-radius: 10px; font-size: 0.9rem; margin-bottom: 0.75rem; }
-    #end-actions { display: none; gap: 0.5rem; margin-top: 0.75rem; }
-    #end-actions button { flex: 1; padding: 0.75rem; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; background: #00f5d4; color: #02182b; }
-    #end-actions button.secondary { background: #164266; color: #caf0f8; }
-    .depth-meter {
-      width: 68px; background: rgba(6, 30, 52, 0.85); backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 245, 212, 0.25); border-radius: 18px; padding: 0.85rem 0.4rem;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    }
-    .meter-label { font-size: 0.65rem; font-weight: 800; color: #90e0ef; text-transform: uppercase; }
-    .meter-track {
-      position: relative; width: 14px; flex: 1; margin: 0.6rem 0;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 25%, #1e3a8a 55%, #0f172a 85%, #020617 100%);
-      border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
-    }
-    .diver-icon {
-      position: absolute; left: 50%; top: 0%; transform: translate(-50%, -50%);
-      font-size: 1.35rem; transition: top 0.7s ease;
-    }
-    .meter-depth { font-size: 0.75rem; font-weight: 800; color: #00f5d4; }
-    @media (max-width: 560px) {
-      .layout { flex-direction: column; }
-      .depth-meter { width: 100%; flex-direction: row; padding: 0.65rem 1rem; }
-      .meter-track { height: 12px; width: auto; flex: 1; margin: 0 0.75rem; background: linear-gradient(90deg, #38bdf8, #1e3a8a, #020617); }
-      .diver-icon { top: 50%; left: 0%; transition: left 0.7s ease; }
-    }
-  </style>
-</head>
-<body>
+    <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <body>
   <div class="sun-rays"></div>
   <div class="bubbles" id="bubbles"></div>
 
   <div class="layout">
     <div class="card">
       <div class="brand">
-        <h1>🦐 KRILLION</h1>
+        <h1>KRILLION</h1>
         <span id="zone-pill" class="zone-pill">Sunlight Zone</span>
       </div>
 
@@ -150,7 +27,10 @@
       </div>
       <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
 
-      <h2 id="question">Preparing dive...</h2>
+      <div class="prompt-stage">
+        <h2 id="question">Preparing dive...</h2>
+      </div>
+
       <div id="error-msg" class="err-box" style="display:none;"></div>
 
       <div id="confirm-box" class="confirm-box">
@@ -177,11 +57,349 @@
 
     <div class="depth-meter">
       <span class="meter-label">0m</span>
-      <div class="meter-track"><div id="diver-icon" class="diver-icon">🦐</div></div>
+      <div class="meter-track">
+        <div id="diver-icon" class="diver-icon">
+          <img src="assets/krill.png" alt="Krill mascot" />
+        </div>
+      </div>
       <span id="meter-depth" class="meter-depth">0m</span>
     </div>
   </div>
 
-<script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRILLION — Play on GitHub pages</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #075985;
+      --bg-mid: #03396c;
+      --bg-bottom: #011627;
+      --mint: #00f5d4;
+      --cyan: #38bdf8;
+      --card-bg: rgba(7, 34, 60, 0.88);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: background 1.2s ease;
+      overflow-x: hidden;
+    }
+
+    /* Underwater caustic light beams */
+    .sun-rays {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.25), transparent 65%),
+        repeating-linear-gradient(102deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 36px, transparent 36px, transparent 105px);
+    }
+
+    .bubbles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .bubble {
+      position: absolute; bottom: -30px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55), rgba(0,245,212,0.12));
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-110vh) translateX(22px); opacity: 0; }
+    }
+
+    .layout {
+      position: relative; z-index: 1;
+      display: flex; gap: 1.25rem;
+      max-width: 680px; width: 100%;
+      align-items: stretch;
+    }
+
+    .card {
+      flex: 1;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(56, 189, 248, 0.28);
+      border-bottom: 6px solid rgba(2, 18, 34, 0.85);
+      padding: 1.5rem;
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Header & Wordmark */
+    .brand {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem;
+    }
+    .brand h1 {
+      font-family: 'Fredoka', sans-serif;
+      margin: 0; font-size: 1.75rem; letter-spacing: 0.08em; font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 3px 0 rgba(0, 187, 249, 0.45);
+    }
+    .zone-pill {
+      font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 0.35rem 0.75rem; border-radius: 999px;
+      background: rgba(0, 245, 212, 0.16);
+      border: 1.5px solid rgba(0, 245, 212, 0.45);
+      color: var(--mint);
+    }
+
+    /* Mode Switcher Pills */
+    .mode-btns {
+      display: flex; gap: 0.55rem; margin-bottom: 1.1rem;
+      background: rgba(2, 18, 34, 0.55);
+      padding: 0.35rem; border-radius: 14px;
+    }
+    .mode-btns button {
+      flex: 1; background: transparent; color: #90e0ef;
+      border: none; font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem; padding: 0.55rem;
+      border-radius: 10px; font-weight: 800; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btns button.active {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    /* HUD Bar & Timer */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.55rem; font-weight: 800;
+    }
+    #progress {
+      background: rgba(255,255,255,0.1);
+      padding: 0.25rem 0.65rem; border-radius: 999px;
+      font-size: 0.82rem; color: #bae6fd;
+    }
+    #depth {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem; color: var(--mint);
+    }
+    #timer {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      background: rgba(0, 245, 212, 0.15);
+      border: 1.5px solid rgba(0, 245, 212, 0.4);
+      padding: 0.2rem 0.65rem; border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .timer-track {
+      width: 100%; height: 8px;
+      background: rgba(2, 18, 34, 0.7);
+      border-radius: 999px; overflow: hidden;
+      margin-bottom: 1.15rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .timer-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #00f5d4, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.15s linear;
+    }
+
+    /* Krillion-Style Question Stage Box */
+    .prompt-stage {
+      background: linear-gradient(180deg, rgba(14, 58, 96, 0.9) 0%, rgba(8, 38, 68, 0.95) 100%);
+      border: 2px solid rgba(125, 211, 252, 0.35);
+      border-bottom: 5px solid rgba(2, 16, 30, 0.8);
+      border-radius: 18px;
+      padding: 1.25rem 1.2rem;
+      margin-bottom: 1.1rem;
+      text-align: center;
+      box-shadow: inset 0 2px 12px rgba(255,255,255,0.06);
+      animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardPop {
+      0% { transform: scale(0.96) translateY(6px); opacity: 0.6; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    #question {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Chunky Arcade Input & Button */
+    input {
+      width: 100%; padding: 0.9rem 1.1rem;
+      border-radius: 14px;
+      border: 2.5px solid rgba(56, 189, 248, 0.4);
+      background: rgba(2, 18, 34, 0.9);
+      color: #ffffff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: #64748b; font-weight: 600; }
+    input:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 4px rgba(0, 245, 212, 0.15);
+    }
+    input.invalid-flash {
+      border-color: #fb7185;
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    .submit-btn {
+      width: 100%; padding: 0.9rem; margin-top: 0.65rem;
+      border-radius: 14px; border: none;
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      border-bottom: 4px solid #115e59;
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem; font-weight: 700; letter-spacing: 0.06em;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      transition: transform 0.08s, filter 0.15s;
+    }
+    .submit-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .submit-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .submit-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .retry-hint {
+      color: #fda4af; font-size: 0.9rem; font-weight: 700;
+      margin-top: 0.45rem; min-height: 1.25rem; text-align: center;
+    }
+
+    /* Autocorrect Prompt */
+    .confirm-box {
+      background: rgba(12, 62, 98, 0.96);
+      border: 2px solid var(--mint);
+      border-bottom: 4px solid #0d9488;
+      border-radius: 14px; padding: 0.9rem;
+      margin-bottom: 0.85rem; display: none;
+      text-align: center;
+    }
+    .confirm-box p { margin: 0 0 0.65rem 0; font-size: 1rem; color: #e0fbfc; font-weight: 700; }
+    .confirm-btns { display: flex; gap: 0.55rem; }
+    .confirm-btns button {
+      flex: 1; padding: 0.6rem; border-radius: 10px; border: none;
+      font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-accept { background: #10b981; border-bottom: 3px solid #047857; color: #ffffff; }
+    .btn-deny { background: #f43f5e; border-bottom: 3px solid #be123c; color: #ffffff; }
+
+    /* Dive Log Cards */
+    #log { margin-top: 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .log-item {
+      background: rgba(3, 20, 36, 0.8);
+      border: 1.5px solid rgba(125, 211, 252, 0.18);
+      border-bottom: 3px solid rgba(1, 10, 20, 0.8);
+      border-radius: 14px; padding: 0.7rem 0.9rem;
+      font-size: 0.95rem;
+      animation: cardPop 0.3s ease;
+    }
+    .log-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .tier-badge {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.76rem; font-weight: 600;
+      padding: 0.22rem 0.65rem; border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .tier-Plankton { background: #334155; color: #e2e8f0; }
+    .tier-TooClever { background: #ca8a04; color: #fef9c3; }
+    .tier-Schooler { background: #0284c7; color: #e0f2fe; }
+    .tier-Rare { background: #7e22ce; color: #f3e8ff; }
+    .tier-DeepCut { background: #ea580c; color: #ffedd5; }
+    .tier-OneinaKrillion {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      color: #422006;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+    }
+
+    .gem-hint { color: #fde047; font-size: 0.82rem; font-weight: 700; display: block; margin-top: 0.35rem; }
+    .err-box { background: #881337; color: #ffe4e6; padding: 0.8rem; border-radius: 12px; font-size: 0.9rem; margin-bottom: 0.75rem; font-weight: 700; }
+
+    #end-actions { display: none; gap: 0.55rem; margin-top: 0.75rem; }
+    #end-actions button {
+      flex: 1; padding: 0.8rem; border-radius: 12px; border: none;
+      font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 0.95rem;
+cursor: pointer; background: #2dd4bf; border-bottom: 3px solid #0f766e; color: #02182b;
+}
+#end-actions button.secondary { background: #0284c7; border-bottom: 3px solid #0369a1; color: #ffffff; }
+/* Vertical Depth Gauge with Hopping SVG Krill */
+.depth-meter {
+width: 74px;
+background: var(--card-bg);
+backdrop-filter: blur(14px);
+border: 2px solid rgba(56, 189, 248, 0.28);
+border-bottom: 6px solid rgba(2, 18, 34, 0.85);
+border-radius: 24px;
+padding: 0.9rem 0.4rem;
+display: flex; flex-direction: column;
+align-items: center; justify-content: space-between;
+box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+}
+.meter-label { font-family: 'Fredoka', sans-serif; font-size: 0.72rem; color: #90e0ef; }
+.meter-track {
+position: relative; width: 16px; flex: 1; margin: 0.65rem 0;
+background: linear-gradient(180deg, #38bdf8 0%, #0284c7 25%, #1e3a8a 55%, #0f172a 85%, #020617 100%);
+border-radius: 999px; border: 2px solid rgba(255,255,255,0.25);
+}
+    .diver-icon {
+      position: absolute;
+      left: 50%;
+      top: 0%;
+      width: 48px;
+      height: 48px;
+      transform: translate(-50%, -50%);
+      transition: top 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: krillBob 2.2s ease-in-out infinite;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    }
+    .diver-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .diver-icon.krill-hop {
+      animation: krillHop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes krillBob {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-5deg); }
+      50% { transform: translate(-50%, -60%) rotate(6deg); }
+    }
+    @keyframes krillHop {
+      0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      40% { transform: translate(-50%, -95%) scale(1.25) rotate(-14deg); }
+      75% { transform: translate(-50%, -40%) scale(0.95) rotate(8deg); }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    }
+.meter-depth { font-family: 'Fredoka', sans-serif; font-size: 0.8rem; color: var(--mint); }
+@media (max-width: 560px) {
+.layout { flex-direction: column; }
+.depth-meter { width: 100%; flex-direction: row; padding: 0.65rem 1rem; }
+.meter-track { height: 14px; width: auto; flex: 1; margin: 0 0.85rem; background: linear-gradient(90deg, #38bdf8, #1e3a8a, #020617); }
+.diver-icon { top: 50%; left: 0%; transition: left 0.75s cubic-bezier(0.34, 1.56, 0.64, 1); }
+}

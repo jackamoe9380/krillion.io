@@ -124,6 +124,7 @@ function advanceToNext() {
     }
 
     async function startGame(mode) {
+        document.getElementById("next-btn").style.display = "none"
       currentMode = mode;
       clearInterval(timerId);
       hideConfirm();
@@ -172,6 +173,7 @@ function advanceToNext() {
     }
 
     async function nextPrompt() {
+        document.getElementById("next-btn").style.display = "none"
       clearInterval(timerId);
       hideConfirm();
       isChecking = false;

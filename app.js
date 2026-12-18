@@ -146,8 +146,6 @@ function showContinueButton() {
   document.getElementById("guess-form").style.display = "none";
   const nextBtn = document.getElementById("next-btn");
   if (nextBtn) {
-    const totalCount = currentMode === "daily" ? prompts.length : 7;
-    nextBtn.textContent = (current + 1 >= totalCount) ? "SEE FINAL DIVE LOG ▼" : "DESCEND ▼";
     nextBtn.style.display = "block";
     nextBtn.focus();
   } else {
@@ -191,7 +189,7 @@ async function fetchOneAIQuestion(slotIndex) {
   return data.prompt;
 }
 
-async function startGame(mode) {
+function startGame(mode) {
   currentMode = mode;
   clearInterval(timerId);
   hideConfirm();
@@ -207,19 +205,31 @@ async function startGame(mode) {
   updateOceanDepth(0);
   document.body.style.backgroundPosition = "center 0%";
   document.getElementById("log").textContent = "";
+  document.getElementById("progress").textContent = "Ready";
+  document.getElementById("timer").textContent = "25s";
+  document.getElementById("timer-fill").style.width = "100%";
+
   const errBox = document.getElementById("error-msg");
   if (errBox) errBox.style.display = "none";
   const nextBtn = document.getElementById("next-btn");
   if (nextBtn) nextBtn.style.display = "none";
+
   document.getElementById("retry-hint").textContent = "";
   document.getElementById("end-actions").style.display = "none";
   document.getElementById("guess-form").style.display = "block";
-  document.getElementById("timer-fill").style.width = "100%";
+  document.getElementById("begin-screen").style.display = "block";
+  document.getElementById("play-area").style.display = "none";
+
   document.getElementById("btn-daily").classList.toggle("active", mode === "daily");
   document.getElementById("btn-ai").classList.toggle("active", mode === "ai");
+}
+
+async function beginDive() {
+  document.getElementById("begin-screen").style.display = "none";
+  document.getElementById("play-area").style.display = "block";
 
   try {
-    if (mode === "daily") {
+    if (currentMode === "daily") {
       document.getElementById("question").textContent = "Loading Daily Dive...";
       const today = new Date().toISOString().slice(0, 10);
       const res = await fetch(API_URL + "/api/daily?date=" + today);

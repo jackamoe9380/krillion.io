@@ -3,86 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KRILLION — Daily Dive</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <title>KRILLION</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="sun-rays"></div>
   <div class="bubbles" id="bubbles"></div>
 
-  <div class="layout">
-    <div class="card">
-      <div class="brand">
-        <h1>KRILLION</h1>
-        <span id="zone-pill" class="zone-pill">Sunlight Zone</span>
+  <!-- Top Pixel HUD -->
+  <header class="hud-bar">
+    <div class="hud-box">
+      <span class="hud-label">DEPTH</span>
+      <span id="depth" class="hud-value cyan">0m</span>
+    </div>
+
+    <div class="hud-center">
+      <div class="pip-row" id="pip-row">
+        <span class="pip active"></span>
+        <span class="pip"></span>
+        <span class="pip"></span>
+        <span class="pip"></span>
+        <span class="pip"></span>
+        <span class="pip"></span>
+        <span class="pip"></span>
+      </div>
+      <div id="progress" class="hud-sub">PROMPT 1 OF 7</div>
+      <div class="mode-strip">
+        <button id="btn-daily" class="active" onclick="startGame('daily')">DAILY</button>
+        <button id="btn-ai" onclick="startGame('ai')">INFINITE AI</button>
+      </div>
+    </div>
+
+    <div class="hud-box right">
+      <span class="hud-label">SCORE</span>
+      <span id="meter-depth" class="hud-value red">0</span>
+    </div>
+  </header>
+
+  <!-- Swimming Krill in Open Water -->
+  <div id="diver-icon" class="floating-krill">
+    <img src="assets/krill.png" alt="Krill" />
+  </div>
+
+  <!-- Subtle Right-Edge Depth Ruler -->
+  <aside class="depth-ruler">
+    <span>0m</span>
+    <span>-100m</span>
+    <span>-200m</span>
+    <span>-300m</span>
+  </aside>
+
+  <!-- Center Floating Question Stage -->
+  <main class="ocean-stage">
+    <div id="begin-screen">
+      <button id="begin-btn" class="img-btn" type="button" onclick="beginDive()">
+        <img src="assets/begin.png" alt="Begin Descent" />
+      </button>
+    </div>
+
+    <div id="play-area" style="display:none;">
+      <div class="prompt-stage">
+        <div id="zone-pill" class="prompt-kicker">PROMPT 1 OF 7</div>
+        <h2 id="question">Preparing dive...</h2>
+        <div class="prompt-sub">▼ rarer answers sink deeper ▼</div>
       </div>
 
-      <div class="mode-btns">
-        <button id="btn-daily" class="active" onclick="startGame('daily')">📅 Daily Dive</button>
-        <button id="btn-ai" onclick="startGame('ai')">✨ Infinite AI Dive</button>
-      </div>
+      <div id="error-msg" class="err-box" style="display:none;"></div>
 
-      <div class="top-bar">
-        <span id="depth">0 m</span>
-        <span id="timer">25s</span>
-      </div>
-      <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
-
-      <div id="begin-screen">
-        <p>7 prompts • 25s per depth • Find the rarest valid answers!</p>
-        <button id="begin-btn" class="img-btn" type="button" onclick="beginDive()">
-          <img src="assets/begin.png" alt="Begin Descent" />
-        </button>
-      </div>
-
-      <div id="play-area" style="display:none;">
-        <div class="prompt-stage">
-          <h2 id="question">Preparing dive...</h2>
-          <div id="progress" class="prompt-footer">PROMPT 1 OF 7</div>
+      <div id="confirm-box" class="confirm-box">
+        <p id="confirm-text">Did you mean <strong>...</strong>?</p>
+        <div class="confirm-btns">
+          <button type="button" class="btn-accept" onclick="acceptSuggestion()">ACCEPT</button>
+          <button type="button" class="btn-deny" onclick="denySuggestion()">DENY</button>
         </div>
+      </div>
 
-        <div id="error-msg" class="err-box" style="display:none;"></div>
+      <div id="retry-hint" class="retry-hint"></div>
 
-        <div id="confirm-box" class="confirm-box">
-          <p id="confirm-text">Did you mean <strong>...</strong>?</p>
-          <div class="confirm-btns">
-            <button type="button" class="btn-accept" onclick="acceptSuggestion()">✅ Accept</button>
-            <button type="button" class="btn-deny" onclick="denySuggestion()">❌ Deny</button>
-          </div>
-        </div>
+      <button id="next-btn" class="img-btn" type="button" style="display:none;" onclick="advanceToNext()">
+        <img src="assets/next.png" alt="Descend" />
+      </button>
 
-        <form id="guess-form">
-          <input id="guess-input" type="text" placeholder="Type an uncommon valid answer..." autocomplete="off" required />
-          <div id="retry-hint" class="retry-hint"></div>
-          <button id="submit-btn" class="submit-btn" type="submit">DIVE</button>
-        </form>
-
-        <button id="next-btn" class="img-btn" type="button" style="display:none;" onclick="advanceToNext()">
-          <img src="assets/next.png" alt="Descend" />
-        </button>
-
-        <div id="end-actions">
-          <button onclick="copyShare()">📋 Share Dive Log</button>
-          <button class="secondary" onclick="startGame('ai')">✨ New Infinite Dive</button>
-        </div>
+      <div id="end-actions">
+        <button onclick="copyShare()">COPY DIVE LOG</button>
+        <button class="secondary" onclick="startGame('ai')">NEW DIVE</button>
       </div>
 
       <div id="log"></div>
     </div>
+  </main>
 
-    <div class="depth-meter">
-      <span class="meter-label">0m</span>
-      <div class="meter-track">
-        <div id="diver-icon" class="diver-icon">
-          <img src="assets/krill.png" alt="Krill mascot" />
-        </div>
+  <!-- Bottom Arcade Dock -->
+  <footer class="bottom-dock">
+    <form id="guess-form" class="dock-inner">
+      <div class="timer-circle">
+        <span id="timer">25</span>
       </div>
-      <span id="meter-depth" class="meter-depth">0m</span>
-    </div>
-  </div>
+
+      <div class="input-wrap">
+        <input id="guess-input" type="text" placeholder="type one answer..." autocomplete="off" required />
+        <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+      </div>
+
+      <button id="submit-btn" class="dive-square-btn" type="submit">DIVE</button>
+    </form>
+  </footer>
 
   <script src="app.js"></script>
 </body>

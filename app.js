@@ -89,9 +89,24 @@ function markQuestionSeen(prompt) {
   localStorage.setItem("krillion_seen", JSON.stringify(seen));
 }
 
+function showResultReveal(icon, tierName, answerText, pts, gemName) {
+  document.getElementById("retry-hint").textContent = "";
+  document.getElementById("prompt-stage").style.display = "none";
+
+  const reveal = document.getElementById("result-reveal");
+  document.getElementById("reveal-icon").textContent = icon;
+  document.getElementById("reveal-tier").textContent = tierName.toUpperCase();
+  document.getElementById("reveal-answer").textContent = answerText ? '"' + answerText + '"' : "No answer submitted";
+  document.getElementById("reveal-pts").textContent = "+" + pts + " PTS  •  sink " + (pts * 10) + "m";
+  document.getElementById("reveal-desc").textContent = TIER_TAGLINES[tierName] || "Out of oxygen before locking in.";
+  document.getElementById("reveal-gem").textContent = gemName ? ("👑 One in a Krillion: " + gemName) : "";
+
+  reveal.style.display = "block";
+}
+
 function updateOceanDepth(meters) {
   document.getElementById("depth").textContent = meters.toLocaleString() + " m";
-  document.getElementById("meter-depth").textContent = meters + "m";
+  document.getElementById("meter-depth").textContent = totalPoints;
   const pct = Math.min(100, (meters / 7000) * 100);
   const diver = document.getElementById("diver-icon");
   if (diver) {
@@ -274,6 +289,9 @@ async function nextPrompt() {
   const hint = document.getElementById("retry-hint");
   const fill = document.getElementById("timer-fill");
 
+  document.getElementById("result-reveal").style.display = "none";
+  document.getElementById("prompt-stage").style.display = "block";
+
   input.classList.remove("invalid-flash");
   hint.textContent = "";
   btn.disabled = false;
@@ -397,9 +415,12 @@ if (data.bestGem) gemName = data.bestGem;
 } catch (e) {}
 addLogCard("❌", "Out of oxygen!", "", "", "0m", gemName);
 updateOceanDepth(totalPoints * 10);
+showResultReveal("💨", "OUT OF OXYGEN", "", 0, gemName);
 showContinueButton();
 }
 async function submitGuess(guess, confirmed) {
+document.getElementById("result-reveal").style.display = "none";
+document.getElementById("prompt-stage").style.display = "block";
 const prompt = prompts[current];
 const trimmed = guess.trim();
 if (!prompt || !trimmed || isChecking) return;
@@ -452,6 +473,7 @@ const tierClass = "tier-" + result.tier.replace(/\s+/g, "");
 const gemName = (result.bestGem && result.tier !== "One in a Krillion") ? result.bestGem : "";
 history.push(icon);
 addLogCard(icon, result.canonical, result.tier, tierClass, "+" + (result.points * 10) + "m", gemName);
+showResultReveal(icon, result.tier, result.canonical, result.points, gemName);
 showContinueButton();
 } catch (err) {
 isChecking = false;

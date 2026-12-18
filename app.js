@@ -226,6 +226,11 @@ function startGame(mode) {
   runTopics = shuffleArray(DIVE_CATEGORIES);
   hardPromptIndex = 4 + Math.floor(Math.random() * 2);
 
+  document.body.classList.add("on-title");
+  document.getElementById("hud-bar").style.display = "none";
+  document.getElementById("bottom-dock").style.display = "none";
+  document.getElementById("title-subtitle").textContent = (mode === "daily") ? "THE DAILY DIVE" : "INFINITE AI DIVE";
+
   updateOceanDepth(0);
   document.body.style.backgroundPosition = "center 0%";
   document.getElementById("log").textContent = "";
@@ -252,6 +257,10 @@ function startGame(mode) {
 async function beginDive() {
   document.getElementById("begin-screen").style.display = "none";
   document.getElementById("play-area").style.display = "block";
+  document.body.classList.remove("on-title");
+  document.getElementById("hud-bar").style.display = "flex";
+  document.getElementById("bottom-dock").style.display = "flex";
+  document.body.style.backgroundPosition = "center 28%";
 
   try {
     if (currentMode === "daily") {

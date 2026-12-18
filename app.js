@@ -417,7 +417,7 @@ btn.disabled = false;
 btn.textContent = "DIVE";
 void input.offsetWidth;
 input.classList.add("invalid-flash");
-hint.textContent = '❌ "' + trimmed + '" wasn't recognized — keep guessing!';
+hint.textContent = '❌ "' + trimmed + '" not recognized — keep guessing!';
 input.value = "";
 input.focus();
 return;

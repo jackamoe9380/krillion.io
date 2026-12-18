@@ -26,7 +26,43 @@
         <span id="timer">25s</span>
       </div>
       <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+        <div id="begin-screen">
+        <p>7 prompts • 25s per depth • Find the rarest valid answers!</p>
+        <button id="begin-btn" class="img-btn" type="button" onclick="beginDive()">
+          <img src="assets/begin.png" alt="Begin Descent" />
+        </button>
+      </div>
 
+      <div id="play-area" style="display:none;">
+        <div class="prompt-stage">
+          <h2 id="question">Preparing dive...</h2>
+        </div>
+
+        <div id="error-msg" class="err-box" style="display:none;"></div>
+
+        <div id="confirm-box" class="confirm-box">
+          <p id="confirm-text">Did you mean <strong>...</strong>?</p>
+          <div class="confirm-btns">
+            <button type="button" class="btn-accept" onclick="acceptSuggestion()">✅ Accept</button>
+            <button type="button" class="btn-deny" onclick="denySuggestion()">❌ Deny</button>
+          </div>
+        </div>
+
+        <form id="guess-form">
+          <input id="guess-input" type="text" placeholder="Type an uncommon valid answer..." autocomplete="off" required />
+          <div id="retry-hint" class="retry-hint"></div>
+          <button id="submit-btn" class="submit-btn" type="submit">DIVE</button>
+        </form>
+
+        <button id="next-btn" class="img-btn" type="button" style="display:none;" onclick="advanceToNext()">
+          <img src="assets/next.png" alt="Descend" />
+        </button>
+
+        <div id="end-actions">
+          <button onclick="copyShare()">📋 Share Dive Log</button>
+          <button class="secondary" onclick="startGame('ai')">✨ New Infinite Dive</button>
+        </div>
+      </div>
       <div class="prompt-stage">
         <h2 id="question">Preparing dive...</h2>
       </div>
@@ -106,6 +142,37 @@
   transition: background-position 1.1s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: hidden;
 }
+
+      .img-btn {
+      width: 100%;
+      padding: 0;
+      margin-top: 0.65rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: block;
+      transition: transform 0.08s, filter 0.15s;
+    }
+    .img-btn img {
+      width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+      border-radius: 6px;
+    }
+    .img-btn:hover { filter: brightness(1.12); }
+    .img-btn:active { transform: translateY(2px); }
+
+    #begin-screen {
+      text-align: center;
+      padding: 0.5rem 0;
+    }
+    #begin-screen p {
+      color: #bae6fd;
+      font-size: 0.98rem;
+      margin: 0 0 0.85rem 0;
+      font-weight: 700;
+    }
 
 #next-btn {
   display: none;

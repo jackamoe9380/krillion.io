@@ -12,8 +12,8 @@
 <body>
   <div class="bubbles" id="bubbles"></div>
 
-  <!-- Top Pixel HUD -->
-  <header class="hud-bar">
+   <!-- Top Pixel HUD (hidden on Title Screen) -->
+  <header id="hud-bar" class="hud-bar" style="display:none;">
     <div class="hud-box">
       <span class="hud-label">DEPTH</span>
       <span id="depth" class="hud-value cyan">0m</span>
@@ -30,10 +30,6 @@
         <span class="pip"></span>
       </div>
       <div id="progress" class="hud-sub">PROMPT 1 OF 7</div>
-      <div class="mode-strip">
-        <button id="btn-daily" class="active" onclick="startGame('daily')">DAILY</button>
-        <button id="btn-ai" onclick="startGame('ai')">INFINITE AI</button>
-      </div>
     </div>
 
     <div class="hud-box right">
@@ -55,55 +51,68 @@
     <span>-300m</span>
   </aside>
 
-   <!-- Center Floating Stage -->
-  <main class="ocean-stage">
-    <div id="begin-screen">
+  <!-- Title Screen (Matches Reference Layout) -->
+  <section id="begin-screen" class="title-screen">
+    <div class="title-hero">
+      <h1 class="retro-logo" data-text="KRILLION">KRILLION</h1>
+      <div id="title-subtitle" class="title-sub">THE DAILY DIVE</div>
+      <p class="title-meta">7 prompts &bull; 25 seconds each &bull; rarer answers sink deeper</p>
+    </div>
+
+    <div class="title-bottom-controls">
       <button id="begin-btn" class="img-btn" type="button" onclick="beginDive()">
         <img src="assets/begin.png" alt="Begin Descent" />
       </button>
-    </div>
 
-    <div id="play-area" style="display:none;">
-      <!-- Question Box (shown while guessing) -->
-      <div id="prompt-stage" class="prompt-stage">
-        <div id="zone-pill" class="prompt-kicker">PROMPT 1 OF 7</div>
-        <h2 id="question">Preparing dive...</h2>
-        <div class="prompt-sub">▼ rarer answers sink deeper ▼</div>
-      </div>
-
-      <!-- Borderless Open-Water Reveal (shown after answering) -->
-      <div id="result-reveal" class="result-reveal" style="display:none;">
-        <div id="reveal-icon" class="reveal-icon">🫧</div>
-        <div id="reveal-tier" class="reveal-tier">PLANKTON</div>
-        <div id="reveal-answer" class="reveal-answer">"Answer"</div>
-        <div id="reveal-pts" class="reveal-pts">+10 PTS • sink 100m</div>
-        <div id="reveal-desc" class="reveal-desc">The answer everyone blurts out.</div>
-        <div id="reveal-gem" class="reveal-gem"></div>
-      </div>
-
-      <div id="error-msg" class="err-box" style="display:none;"></div>
-
-      <div id="confirm-box" class="confirm-box">
-        <p id="confirm-text">Did you mean <strong>...</strong>?</p>
-        <div class="confirm-btns">
-          <button type="button" class="btn-accept" onclick="acceptSuggestion()">ACCEPT</button>
-          <button type="button" class="btn-deny" onclick="denySuggestion()">DENY</button>
+      <div class="title-footer-row">
+        <span id="dive-tag">DIVE #1</span>
+        <div class="mode-strip">
+          <button id="btn-daily" class="active" onclick="startGame('daily')">DAILY DIVE</button>
+          <button id="btn-ai" onclick="startGame('ai')">INFINITE AI ∞</button>
         </div>
       </div>
-
-      <div id="retry-hint" class="retry-hint"></div>
-
-      <div id="end-actions">
-        <button onclick="copyShare()">COPY DIVE LOG</button>
-        <button class="secondary" onclick="startGame('ai')">NEW DIVE</button>
-      </div>
-
-      <div id="log"></div>
     </div>
+  </section>
+
+  <!-- Active Gameplay Stage -->
+  <main id="play-area" class="ocean-stage" style="display:none;">
+    <div id="prompt-stage" class="prompt-stage">
+      <div id="zone-pill" class="prompt-kicker">PROMPT 1 OF 7</div>
+      <h2 id="question">Preparing dive...</h2>
+      <div class="prompt-sub">▼ rarer answers sink deeper ▼</div>
+    </div>
+
+    <div id="result-reveal" class="result-reveal" style="display:none;">
+      <div id="reveal-icon" class="reveal-icon">🫧</div>
+      <div id="reveal-tier" class="reveal-tier">PLANKTON</div>
+      <div id="reveal-answer" class="reveal-answer">"Answer"</div>
+      <div id="reveal-pts" class="reveal-pts">+10 PTS • sink 100m</div>
+      <div id="reveal-desc" class="reveal-desc">The answer everyone blurts out.</div>
+      <div id="reveal-gem" class="reveal-gem"></div>
+    </div>
+
+    <div id="error-msg" class="err-box" style="display:none;"></div>
+
+    <div id="confirm-box" class="confirm-box">
+      <p id="confirm-text">Did you mean <strong>...</strong>?</p>
+      <div class="confirm-btns">
+        <button type="button" class="btn-accept" onclick="acceptSuggestion()">ACCEPT</button>
+        <button type="button" class="btn-deny" onclick="denySuggestion()">DENY</button>
+      </div>
+    </div>
+
+    <div id="retry-hint" class="retry-hint"></div>
+
+    <div id="end-actions">
+      <button onclick="copyShare()">COPY DIVE LOG</button>
+      <button class="secondary" onclick="startGame('ai')">NEW DIVE</button>
+    </div>
+
+    <div id="log" style="display:none;"></div>
   </main>
 
-  <!-- Bottom Arcade Dock -->
-  <footer class="bottom-dock">
+  <!-- Bottom Arcade Dock (hidden on Title Screen) -->
+  <footer id="bottom-dock" class="bottom-dock" style="display:none;">
     <form id="guess-form" class="dock-inner">
       <div class="timer-circle">
         <span id="timer">25</span>

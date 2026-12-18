@@ -270,3 +270,72 @@ input.invalid-flash { border-color: #f43f5e; animation: shake 0.3s ease; }
   .floating-krill { left: 4%; width: 42px; height: 42px; }
   .depth-ruler { display: none; }
 }
+
+/* Borderless Open-Water Result Reveal */
+.result-reveal {
+  text-align: center;
+  padding: 0.75rem 1rem 1.25rem;
+  animation: fadeRise 0.35s ease;
+}
+@keyframes fadeRise {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.reveal-icon {
+  font-size: 2.3rem;
+  margin-bottom: 0.35rem;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+.reveal-tier {
+  font-family: 'Silkscreen', monospace;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #cbd5e1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  margin-bottom: 0.65rem;
+}
+.reveal-answer {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  margin-bottom: 0.6rem;
+}
+.reveal-pts {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 0.45rem;
+}
+.reveal-desc {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+.reveal-gem {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  color: #fde047;
+  margin-top: 0.65rem;
+}
+
+/* Compact DESCEND button centered inside Bottom Dock */
+.dock-next-btn {
+  width: 215px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: block;
+}
+.dock-next-btn img {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+.dock-next-btn:hover { filter: brightness(1.12); }

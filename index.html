@@ -55,7 +55,7 @@
     <span>-300m</span>
   </aside>
 
-  <!-- Center Floating Question Stage -->
+   <!-- Center Floating Stage -->
   <main class="ocean-stage">
     <div id="begin-screen">
       <button id="begin-btn" class="img-btn" type="button" onclick="beginDive()">
@@ -64,10 +64,21 @@
     </div>
 
     <div id="play-area" style="display:none;">
-      <div class="prompt-stage">
+      <!-- Question Box (shown while guessing) -->
+      <div id="prompt-stage" class="prompt-stage">
         <div id="zone-pill" class="prompt-kicker">PROMPT 1 OF 7</div>
         <h2 id="question">Preparing dive...</h2>
         <div class="prompt-sub">▼ rarer answers sink deeper ▼</div>
+      </div>
+
+      <!-- Borderless Open-Water Reveal (shown after answering) -->
+      <div id="result-reveal" class="result-reveal" style="display:none;">
+        <div id="reveal-icon" class="reveal-icon">🫧</div>
+        <div id="reveal-tier" class="reveal-tier">PLANKTON</div>
+        <div id="reveal-answer" class="reveal-answer">"Answer"</div>
+        <div id="reveal-pts" class="reveal-pts">+10 PTS • sink 100m</div>
+        <div id="reveal-desc" class="reveal-desc">The answer everyone blurts out.</div>
+        <div id="reveal-gem" class="reveal-gem"></div>
       </div>
 
       <div id="error-msg" class="err-box" style="display:none;"></div>
@@ -81,10 +92,6 @@
       </div>
 
       <div id="retry-hint" class="retry-hint"></div>
-
-      <button id="next-btn" class="img-btn" type="button" style="display:none;" onclick="advanceToNext()">
-        <img src="assets/next.png" alt="Descend" />
-      </button>
 
       <div id="end-actions">
         <button onclick="copyShare()">COPY DIVE LOG</button>
@@ -109,8 +116,11 @@
 
       <button id="submit-btn" class="dive-square-btn" type="submit">DIVE</button>
     </form>
-  </footer>
 
+    <button id="next-btn" class="dock-next-btn" type="button" style="display:none;" onclick="advanceToNext()">
+      <img src="assets/next.png" alt="Descend" />
+    </button>
+  </footer>
   <script src="app.js"></script>
 </body>
 </html>

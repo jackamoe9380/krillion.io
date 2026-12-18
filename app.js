@@ -33,38 +33,35 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
     let pendingSuggestion = "";
 
     function updateOceanDepth(meters) {
-      document.getElementById("depth").textContent = meters.toLocaleString() + " m";
-      document.getElementById("meter-depth").textContent = meters + "m";
-      const pct = Math.min(100, (meters / 7000) * 100);
-      const diver = document.getElementById("diver-icon");
-      if (window.innerWidth <= 560) {
-        diver.style.left = pct + "%";
-        diver.style.top = "50%";
-      } else {
-        diver.style.top = pct + "%";
-        diver.style.left = "50%";
-      }
-      const root = document.documentElement.style;
-      const zone = document.getElementById("zone-pill");
-      if (meters < 500) {
-        zone.textContent = "Sunlight Zone";
-        root.setProperty("--bg-top", "#04395e");
-        root.setProperty("--bg-bottom", "#011627");
-      } else if (meters < 1500) {
-        zone.textContent = "Twilight Zone";
-        root.setProperty("--bg-top", "#03254c");
-        root.setProperty("--bg-bottom", "#010b19");
-      } else if (meters < 3500) {
-        zone.textContent = "Midnight Zone";
-        root.setProperty("--bg-top", "#0a1128");
-        root.setProperty("--bg-bottom", "#000510");
-      } else {
-        zone.textContent = "Abyssal Trench";
-        root.setProperty("--bg-top", "#090418");
-        root.setProperty("--bg-bottom", "#000000");
-      }
-    }
+  document.getElementById("depth").textContent = meters.toLocaleString() + " m";
+  document.getElementById("meter-depth").textContent = meters + "m";
 
+  const pct = Math.min(100, (meters / 7000) * 100);
+  const diver = document.getElementById("diver-icon");
+  if (window.innerWidth <= 560) {
+    diver.style.left = pct + "%";
+    diver.style.top = "50%";
+  } else {
+    diver.style.top = pct + "%";
+    diver.style.left = "50%";
+  }
+
+  if (meters > 0) {
+    diver.classList.remove("krill-hop");
+    void diver.offsetWidth;
+    diver.classList.add("krill-hop");
+  }
+
+  // Pan the pixel-art ocean background downward as you progress through the 7 prompts
+  const bgScrollPct = Math.min(100, Math.max(pct, ((current + 1) / 7) * 100));
+  document.body.style.backgroundPosition = "center " + bgScrollPct + "%";
+
+  const zone = document.getElementById("zone-pill");
+  if (meters < 500) zone.textContent = "Sunlight Zone";
+  else if (meters < 1500) zone.textContent = "Twilight Zone";
+  else if (meters < 3500) zone.textContent = "Midnight Zone";
+  else zone.textContent = "Abyssal Trench";
+}
     function showError(msg) {
       const box = document.getElementById("error-msg");
       box.textContent = msg;
@@ -84,6 +81,26 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
       hideConfirm();
       submitGuess(chosen, true);
     }
+
+let waitingForNext = false;
+
+function showContinueButton() {
+  waitingForNext = true;
+  document.getElementById("guess-form").style.display = "none";
+  const nextBtn = document.getElementById("next-btn");
+  const totalCount = currentMode === "daily" ? prompts.length : 7;
+  nextBtn.textContent = (current + 1 >= totalCount) ? "SEE FINAL DIVE LOG →" : "NEXT PROMPT →";
+  nextBtn.style.display = "block";
+  nextBtn.focus();
+}
+
+function advanceToNext() {
+  if (!waitingForNext) return;
+  waitingForNext = false;
+  document.getElementById("next-btn").style.display = "none";
+  document.getElementById("guess-form").style.display = "block";
+  showContinueButton()
+}
 
     function denySuggestion() {
       hideConfirm();
@@ -139,14 +156,14 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
             showError("Click '✨ Infinite AI Dive' above to auto-generate fresh questions!");
             return;
           }
-          nextPrompt();
+          showContinueButton();
         } else {
           document.getElementById("question").textContent = "Charting new waters...";
           document.getElementById("guess-form").style.display = "none";
           const first = await fetchOneAIQuestion();
           prompts.push(first);
           document.getElementById("guess-form").style.display = "block";
-          nextPrompt();
+          showContinueButton();
         }
       } catch (err) {
         document.getElementById("question").textContent = "Could not load question";
@@ -275,8 +292,7 @@ const data = await res.json();
 if (data.bestGem) gemName = data.bestGem;
 } catch (e) {}
 addLogCard("❌", "Out of oxygen!", "", "", "0m", gemName);
-current++;
-nextPrompt();
+showContinueButton()
 }
 async function submitGuess(guess, confirmed) {
 const prompt = prompts[current];
@@ -332,8 +348,7 @@ const tierClass = "tier-" + result.tier.replace(/\s+/g, "");
 const gemName = (result.bestGem && result.tier !== "One in a Krillion") ? result.bestGem : "";
 history.push(icon);
 addLogCard(icon, result.canonical, result.tier, tierClass, "+" + (result.points * 10) + "m", gemName);
-current++;
-nextPrompt();
+showContinueButton();
 } catch (err) {
 isChecking = false;
 btn.disabled = false;

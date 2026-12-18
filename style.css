@@ -39,14 +39,13 @@ body {
   width: 100%;
   max-width: 680px;
   height: 100vh;
-  min-height: 100vh;
+  margin: 0 auto;
   padding: 4.5rem 1.25rem 2.25rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  box-sizing: border-box;
 }
 
 body.on-title {
@@ -103,28 +102,19 @@ body.on-title .floating-krill {
 .title-bottom-controls {
   width: 100%;
   max-width: 460px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.75rem;
 }
 
 .title-footer-row {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.68rem;
-  color: #64748b;
-  padding: 0 0.2rem;
 }
-
-/* Place krill on the right side during title screen, left side during gameplay */
-body.on-title .floating-krill {
-  left: auto;
-  right: 22%;
-  top: 72%;
-}
-
 
 /* Top HUD Bar */
 .hud-bar {

@@ -243,6 +243,7 @@ function startGame(mode) {
   document.getElementById("guess-form").style.display = "block";
   document.getElementById("begin-screen").style.display = "block";
   document.getElementById("play-area").style.display = "none";
+  document.getElementById("log").style.display = "none";
 
   document.getElementById("btn-daily").classList.toggle("active", mode === "daily");
   document.getElementById("btn-ai").classList.toggle("active", mode === "ai");
@@ -353,13 +354,14 @@ showError("Error: " + err.message);
 }
 }
 function finishDive() {
-hideConfirm();
-document.getElementById("progress").textContent = "Dive Complete";
-document.getElementById("timer").textContent = "—";
-document.getElementById("timer-fill").style.width = "0%";
-document.getElementById("question").textContent = "Final Depth Reached: " + (totalPoints * 10).toLocaleString() + " m";
-document.getElementById("guess-form").style.display = "none";
-document.getElementById("end-actions").style.display = "flex";
+  hideConfirm();
+  document.getElementById("result-reveal").style.display = "none";
+  document.getElementById("prompt-stage").style.display = "block";
+  document.getElementById("zone-pill").textContent = "DIVE COMPLETE";
+  document.getElementById("question").textContent = "Final Depth Reached: " + (totalPoints * 10).toLocaleString() + "m (" + totalPoints + " pts)";
+  document.getElementById("guess-form").style.display = "none";
+  document.getElementById("end-actions").style.display = "flex";
+  document.getElementById("log").style.display = "flex";
 }
 function addLogCard(icon, title, badgeText, badgeClass, metersText, gemName) {
 const row = document.createElement("div");

@@ -391,7 +391,7 @@ gem.className = "gem-hint";
 gem.textContent = "👑 One in a Krillion: " + gemName;
 row.appendChild(gem);
 }
-document.getElementById("log").prepend(row);
+document.getElementById("log").appendChild(row);
 }
 async function handleTimeout() {
 // If an autocorrect suggestion was open when time expired, auto-accept it!

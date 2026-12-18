@@ -295,6 +295,9 @@ async function nextPrompt() {
 
     const totalCount = currentMode === "daily" ? prompts.length : 7;
     document.getElementById("progress").textContent = "Prompt " + (current + 1) + " / " + totalCount;
+    document.getElementById("zone-pill").textContent = "PROMPT " + (current + 1) + " OF " + totalCount;
+    const pips = document.querySelectorAll(".pip");
+    pips.forEach((pip, idx) => pip.classList.toggle("active", idx <= current));
     document.getElementById("question").textContent = activePrompt.question;
     input.value = "";
     input.focus();
@@ -309,7 +312,7 @@ async function nextPrompt() {
 
       const remainingMs = Math.max(0, 25000 - (Date.now() - startedAt));
       const left = Math.ceil(remainingMs / 1000);
-document.getElementById("timer").textContent = left + "s";
+document.getElementById("timer").textContent = left;
 fill.style.width = ((remainingMs / 25000) * 100) + "%";
 if (left <= 6) fill.style.background = "#ff4d6d";
 if (remainingMs === 0) {

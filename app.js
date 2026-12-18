@@ -156,14 +156,14 @@ function advanceToNext() {
             showError("Click '✨ Infinite AI Dive' above to auto-generate fresh questions!");
             return;
           }
-          showContinueButton();
+          nextPrompt();
         } else {
           document.getElementById("question").textContent = "Charting new waters...";
           document.getElementById("guess-form").style.display = "none";
           const first = await fetchOneAIQuestion();
           prompts.push(first);
           document.getElementById("guess-form").style.display = "block";
-          showContinueButton();
+          nextPrompt();
         }
       } catch (err) {
         document.getElementById("question").textContent = "Could not load question";

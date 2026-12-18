@@ -44,11 +44,11 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
     }
 
     function advanceToNext() {
-      if (!waitingForNext) return;
       waitingForNext = false;
       document.getElementById("next-btn").style.display = "none";
       document.getElementById("guess-form").style.display = "block";
-      showContinueButton()
+      current++;
+      nextPrompt();
     }
 
     function updateOceanDepth(meters) {

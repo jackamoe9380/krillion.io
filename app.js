@@ -8,6 +8,15 @@ const TIER_ICONS = {
   "One in a Krillion": "👑"
 };
 
+const TIER_TAGLINES = {
+  "Plankton": "The answer everyone blurts out.",
+  "Too Clever": "A classic 'clever' pick that lots of players try.",
+  "Schooler": "A solid pick past the basics.",
+  "Rare": "Swimming into deeper waters.",
+  "Deep Cut": "A serious deep-sea find.",
+  "One in a Krillion": "An ultra-rare ocean gem!"
+};
+
 const DIVE_CATEGORIES = [
   "US States & Geography",
   "Movies & Animated Films",

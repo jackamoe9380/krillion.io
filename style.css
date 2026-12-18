@@ -4,7 +4,7 @@ body {
   font-family: 'Space Mono', monospace;
   background-color: #041526;
   background-image: url('assets/bg.png');
-  background-size: 100% 240vh;
+  background-size: 100% 185vh;
   background-position: center 0%;
   background-repeat: no-repeat;
   background-attachment: fixed;
@@ -31,6 +31,86 @@ body {
   20% { opacity: 0.5; }
   100% { transform: translateY(-110vh); opacity: 0; }
 }
+
+/* Title Screen Layout */
+.title-screen {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  min-height: 100vh;
+  padding: 3.5rem 1.25rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+
+.title-hero {
+  margin-top: 0.5rem;
+}
+
+/* Red/Cyan 3D Anaglyph Pixel Wordmark */
+.retro-logo {
+  font-family: 'Silkscreen', monospace;
+  font-size: clamp(2.6rem, 8vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin: 0 0 0.5rem 0;
+  color: #f8fafc;
+  text-shadow:
+    -3px 0 0 rgba(244, 63, 94, 0.85),
+     3px 0 0 rgba(45, 212, 191, 0.85),
+     0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.title-sub {
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.28em;
+  color: #38bdf8;
+  text-shadow: 0 2px 6px rgba(2, 18, 34, 0.75);
+  margin-bottom: 0.75rem;
+}
+
+.title-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  color: #1e293b;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  display: inline-block;
+  margin: 0;
+}
+
+.title-bottom-controls {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.title-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.68rem;
+  color: #64748b;
+  padding: 0 0.2rem;
+}
+
+/* Place krill on the right side during title screen, left side during gameplay */
+body.on-title .floating-krill {
+  left: auto;
+  right: 22%;
+  top: 72%;
+}
+
 
 /* Top HUD Bar */
 .hud-bar {

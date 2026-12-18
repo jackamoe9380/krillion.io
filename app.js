@@ -31,6 +31,25 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
     let nextPrefetch = null;
     let isChecking = false;
     let pendingSuggestion = "";
+    let waitingForNext = false;
+
+    function showContinueButton() {
+      waitingForNext = true;
+      document.getElementById("guess-form").style.display = "none";
+      const nextBtn = document.getElementById("next-btn");
+      const totalCount = currentMode === "daily" ? prompts.length : 7;
+      nextBtn.textContent = (current + 1 >= totalCount) ? "SEE FINAL DIVE LOG →" : "NEXT PROMPT →";
+      nextBtn.style.display = "block";
+      nextBtn.focus();
+    }
+
+    function advanceToNext() {
+      if (!waitingForNext) return;
+      waitingForNext = false;
+      document.getElementById("next-btn").style.display = "none";
+      document.getElementById("guess-form").style.display = "block";
+      showContinueButton()
+    }
 
     function updateOceanDepth(meters) {
   document.getElementById("depth").textContent = meters.toLocaleString() + " m";
@@ -81,26 +100,6 @@ const API_URL = "https://krillion-api.jackhallinean.workers.dev";
       hideConfirm();
       submitGuess(chosen, true);
     }
-
-let waitingForNext = false;
-
-function showContinueButton() {
-  waitingForNext = true;
-  document.getElementById("guess-form").style.display = "none";
-  const nextBtn = document.getElementById("next-btn");
-  const totalCount = currentMode === "daily" ? prompts.length : 7;
-  nextBtn.textContent = (current + 1 >= totalCount) ? "SEE FINAL DIVE LOG →" : "NEXT PROMPT →";
-  nextBtn.style.display = "block";
-  nextBtn.focus();
-}
-
-function advanceToNext() {
-  if (!waitingForNext) return;
-  waitingForNext = false;
-  document.getElementById("next-btn").style.display = "none";
-  document.getElementById("guess-form").style.display = "block";
-  showContinueButton()
-}
 
     function denySuggestion() {
       hideConfirm();

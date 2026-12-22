@@ -1,4 +1,4 @@
-// Game logic and questions live in krillion.js (no server needed).
+// Game logic and questions live in krillion.js.
 // import() works in a normal <script>, so index.html does not need changing.
 const krillion = import("./krillion.js");
 
@@ -297,8 +297,8 @@ async function nextPrompt() {
     startedAt = Date.now();
 
     timerId = setInterval(function() {
-      // Pause timer countdown while the autocorrect Accept/Deny box is open!
-      if (pendingSuggestion) {
+      // Pause the countdown while an answer is checked or the Accept/Deny box is open.
+      if (pendingSuggestion || isChecking) {
         startedAt += 100;
         return;
       }

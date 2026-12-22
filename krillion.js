@@ -1,6 +1,9 @@
-// krillion.js: replaces the Cloudflare Worker. Runs entirely in the browser.
+// krillion.js: questions and listed answers come from the repo's JSON file.
+// Only unlisted answers are sent to the Worker's AI judge.
 // Data: Krillion Daily Dive Dataset by KrillionHQ, CC BY 4.0
 // https://github.com/StruggleYang/krillion-dataset
+
+const JUDGE_URL = "https://krillion-api.jackhallinean.workers.dev/api/judge";
 
 const TIER_POINTS = {
   "Plankton": 10,
@@ -215,6 +218,39 @@ export async function dailyQuestions(
   return today.map(publicPrompt);
 }
 
+// Returns an accepted answer, or null if rejected or the Worker is unreachable.
+async function askJudge(prompt, guess) {
+  const samples = [...prompt.answers]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 18)
+    .map(a => `${a.canonical} (${a.tier})`)
+    .join(", ");
+
+  try {
+    const res = await fetch(JUDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: prompt.question, guess, samples }),
+      signal: AbortSignal.timeout(8000)
+    });
+    const verdict = await res.json();
+    if (verdict.valid !== true) return null;
+
+    // If the judge means a listed answer, use the file's tier.
+    const listed = prompt.answers.find(a =>
+      compactNormalize(a.canonical) === compactNormalize(verdict.canonical)
+    );
+    return listed || {
+      canonical: verdict.canonical,
+      tier: verdict.tier,
+      points: TIER_POINTS[verdict.tier]
+    };
+  } catch (err) {
+    console.error("AI judge unavailable:", err);
+    return null;
+  }
+}
+
 // Same result shape the Worker's /api/guess returned.
 export async function checkGuess(promptId, guess) {
   const prompt = (await load()).find(p => p.id === promptId);
@@ -225,9 +261,11 @@ export async function checkGuess(promptId, guess) {
   if (!clean) return { valid: false, reason: "No answer entered", points: 0, bestGem };
 
   const singular = s => s.replace(/ies$/, "y").replace(/([^s])s$/, "$1");
-  const match =
+  let match =
     prompt.answers.find(a => compactNormalize(a.canonical) === clean) ||
     prompt.answers.find(a => singular(compactNormalize(a.canonical)) === singular(clean));
+
+  if (!match && guess.length <= 80) match = await askJudge(prompt, guess);
 
   if (match) return { valid: true, ...match, bestGem };
 

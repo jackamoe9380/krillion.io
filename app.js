@@ -79,6 +79,97 @@ function showResultReveal(icon, tierName, answerText, pts, gemName) {
   reveal.style.display = "block";
 }
 
+// --------------------------------------------------
+// DIVE TRANSITION (plays after each question; click to skip)
+// --------------------------------------------------
+const DIVE_MS = 2800;
+const TIER_COLORS = {
+  "Plankton": "#cfd8e3",
+  "Too Clever": "#ffd93d",
+  "Schooler": "#2f8cff",
+  "Rare": "#a855f7",
+  "Deep Cut": "#ff8a1f",
+  "One in a Krillion": "#ff3d8b"
+};
+const MISS_COLOR = "#6b7280";
+
+const diveStyle = document.createElement("style");
+diveStyle.textContent = `
+  .dive-fx { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: url("assets/background.png") center top / cover no-repeat; font-family: monospace; }
+  .dive-tint { position: absolute; inset: 0; background: var(--tier); opacity: .55; mix-blend-mode: color; }
+  .dive-glow { position: absolute; inset: 0;
+    background: radial-gradient(circle, transparent 25%, var(--tier) 140%); }
+  .dive-bubble { position: absolute; top: 100%; border: 2px solid rgba(255,255,255,.6); border-radius: 50%; }
+  .dive-text { position: relative; padding: 24px; color: #fff; text-shadow: 0 3px 0 #000, 0 0 18px #000; }
+  .dive-tier { color: var(--tier); font-size: clamp(30px, 7vw, 72px); font-weight: bold; }
+  .dive-answer { font-size: clamp(18px, 3.5vw, 30px); margin: 12px 0; }
+  .dive-points { font-size: clamp(16px, 2.5vw, 22px); }
+`;
+document.head.appendChild(diveStyle);
+
+function addDiv(parent, className, text) {
+  const div = document.createElement("div");
+  div.className = className;
+  if (text) div.textContent = text;
+  parent.appendChild(div);
+  return div;
+}
+
+// Resolves when the animation has finished (or was clicked).
+function playDive(tierName, answerText, points) {
+  return new Promise(function(resolve) {
+    const fx = addDiv(document.body, "dive-fx");
+    fx.style.setProperty("--tier", TIER_COLORS[tierName] || MISS_COLOR);
+    addDiv(fx, "dive-tint");
+    addDiv(fx, "dive-glow");
+
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Bubbles rushing upward make it feel like sinking.
+    for (let i = 0; !calm && i < 28; i++) {
+      const b = addDiv(fx, "dive-bubble");
+      const size = 6 + Math.random() * 20;
+      b.style.width = b.style.height = size + "px";
+      b.style.left = Math.random() * 100 + "%";
+      b.animate(
+        [{ transform: "translateY(0)" }, { transform: "translateY(-115vh)" }],
+        { duration: 700 + Math.random() * 900, delay: Math.random() * 1200, iterations: Infinity }
+      );
+    }
+
+    const text = addDiv(fx, "dive-text");
+    addDiv(text, "dive-tier", tierName.toUpperCase());
+    if (answerText) addDiv(text, "dive-answer", '"' + answerText + '"');
+    addDiv(text, "dive-points", "+" + points + " PTS  •  sink " + (points * 10) + "m");
+
+    // Pan down the picture: one seventh of it per question.
+    const from = (current / 7) * 100;
+    const to = ((current + 1) / 7) * 100;
+    if (!calm) {
+      fx.animate(
+        [{ backgroundPosition: "center " + from + "%" }, { backgroundPosition: "center " + to + "%" }],
+        { duration: DIVE_MS, easing: "ease-in-out", fill: "forwards" }
+      );
+      text.animate(
+        [{ opacity: 0, transform: "translateY(60px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 500, delay: 250, fill: "both" }
+      );
+    }
+
+    let done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      fx.remove();
+      resolve();
+    }
+    fx.addEventListener("click", finish);
+    setTimeout(finish, DIVE_MS);
+  });
+}
+
 function updateOceanDepth(meters) {
   document.getElementById("depth").textContent = meters.toLocaleString() + " m";
   document.getElementById("meter-depth").textContent = totalPoints;
@@ -369,6 +460,7 @@ return;
 hideConfirm();
 const prompt = prompts[current];
 if (!prompt) return;
+isChecking = true; // no more guesses for this question
 history.push("❌");
 let gemName = "";
 try {
@@ -378,6 +470,8 @@ if (data.bestGem) gemName = data.bestGem;
 } catch (e) {}
 addLogCard("❌", "Out of oxygen!", "", "", "0m", gemName);
 updateOceanDepth(totalPoints * 10);
+document.getElementById("guess-form").style.display = "none";
+await playDive("Out of oxygen", "", 0);
 showResultReveal("💨", "OUT OF OXYGEN", "", 0, gemName);
 showContinueButton();
 }
@@ -432,6 +526,8 @@ const tierClass = "tier-" + result.tier.replace(/\s+/g, "");
 const gemName = (result.bestGem && result.tier !== "One in a Krillion") ? result.bestGem : "";
 history.push(icon);
 addLogCard(icon, result.canonical, result.tier, tierClass, "+" + (result.points * 10) + "m", gemName);
+document.getElementById("guess-form").style.display = "none";
+await playDive(result.tier, result.canonical, result.points);
 showResultReveal(icon, result.tier, result.canonical, result.points, gemName);
 showContinueButton();
 } catch (err) {

@@ -11,30 +11,8 @@
 body {
   font-family: 'CustomTextFont', 'Space Mono', monospace;
   background-color: #041526;
-  background-image: url('assets/bg.png');
-  background-size: 100% 240vh;
-  background-position: center 0%;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  image-rendering: pixelated;
-  color: #f8fafc;
-  min-height: 100vh;
-  margin: 0;
-  padding: 0 0 105px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: background-position 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow-x: hidden;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  font-family: 'Space Mono', monospace;
-  background-color: #041526;
-  background-image: url('assets/bg.png');
-  background-size: 100% 185vh;
+  background-image: url('assets/background.png');
+  background-size: cover;
   background-position: center 0%;
   background-repeat: no-repeat;
   background-attachment: fixed;

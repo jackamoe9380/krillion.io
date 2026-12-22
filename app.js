@@ -1,4 +1,7 @@
-const API_URL = "https://krillion-api.jackhallinean.workers.dev";
+// Game logic and questions live in krillion.js (no server needed).
+// import() works in a normal <script>, so index.html does not need changing.
+const krillion = import("./krillion.js");
+
 const TIER_ICONS = {
   "Plankton": "⚪",
   "Too Clever": "🟡",
@@ -16,21 +19,6 @@ const TIER_TAGLINES = {
   "Deep Cut": "A serious deep-sea find.",
   "One in a Krillion": "An ultra-rare ocean gem!"
 };
-
-const DIVE_CATEGORIES = [
-  "US States & Geography",
-  "Movies & Animated Films",
-  "TV Shows & Cartoons",
-  "Animals & Dog Breeds",
-  "Foods, Fruits & Snacks",
-  "Video Games",
-  "Books & Fairy Tales",
-  "Science, Space & Elements",
-  "US & World Sports Teams",
-  "Car Brands & Landmarks",
-  "Board Games & Toys",
-  "Musical Instruments & Genres"
-];
 
 const bubbleContainer = document.getElementById("bubbles");
 if (bubbleContainer) {
@@ -57,19 +45,6 @@ let currentMode = "daily";
 let nextPrefetch = null;
 let isChecking = false;
 let pendingSuggestion = "";
-let runTopics = [];
-let hardPromptIndex = 5;
-
-function shuffleArray(arr) {
-  const copy = arr.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = copy[i];
-    copy[i] = copy[j];
-    copy[j] = tmp;
-  }
-  return copy;
-}
 
 function getSeenData() {
   try {
@@ -192,25 +167,11 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") { e.preventDefault(); denySuggestion(); }
 });
 
-async function fetchOneAIQuestion(slotIndex) {
-  const seen = getSeenData();
-  const topicForSlot = runTopics[slotIndex % runTopics.length];
-  const isHard = (slotIndex === hardPromptIndex);
-
-  const res = await fetch(API_URL + "/api/generate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      seenIds: seen.ids,
-      seenQuestions: seen.questions,
-      topic: topicForSlot,
-      hardRound: isHard
-    })
-  });
-  const data = await res.json();
-  if (!res.ok || !data.prompt) throw new Error(data.error || "Server returned an empty prompt");
-  markQuestionSeen(data.prompt);
-  return data.prompt;
+async function fetchNextQuestion() {
+  const { nextQuestion } = await krillion;
+  const prompt = await nextQuestion(getSeenData().ids);
+  markQuestionSeen(prompt);
+  return prompt;
 }
 
 function startGame(mode) {
@@ -223,13 +184,11 @@ function startGame(mode) {
   history = [];
   nextPrefetch = null;
   isChecking = false;
-  runTopics = shuffleArray(DIVE_CATEGORIES);
-  hardPromptIndex = 4 + Math.floor(Math.random() * 2);
 
   document.body.classList.add("on-title");
   document.getElementById("hud-bar").style.display = "none";
   document.getElementById("bottom-dock").style.display = "none";
-  document.getElementById("title-subtitle").textContent = (mode === "daily") ? "THE DAILY DIVE" : "INFINITE AI DIVE";
+  document.getElementById("title-subtitle").textContent = (mode === "daily") ? "THE DAILY DIVE" : "INFINITE DIVE";
 
   updateOceanDepth(0);
   document.body.style.backgroundPosition = "center 0%";
@@ -265,21 +224,18 @@ async function beginDive() {
   try {
     if (currentMode === "daily") {
       document.getElementById("question").textContent = "Loading Daily Dive...";
-      const today = new Date().toISOString().slice(0, 10);
-      const res = await fetch(API_URL + "/api/daily?date=" + today);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to load Daily Dive");
-      prompts = data.prompts || [];
+      const { dailyQuestions } = await krillion;
+      prompts = await dailyQuestions();
       if (prompts.length === 0) {
-        document.getElementById("question").textContent = "No saved prompts yet!";
-        showError("Click '✨ Infinite AI Dive' above to auto-generate fresh questions!");
+        document.getElementById("question").textContent = "No questions found!";
+        showError("Check that data/krillion_dives.json is in your repository.");
         return;
       }
       nextPrompt();
     } else {
       document.getElementById("question").textContent = "Charting new waters...";
       document.getElementById("guess-form").style.display = "none";
-      const first = await fetchOneAIQuestion(0);
+      const first = await fetchNextQuestion();
       prompts.push(first);
       document.getElementById("guess-form").style.display = "block";
       nextPrompt();
@@ -318,13 +274,13 @@ async function nextPrompt() {
     if (currentMode === "ai" && !prompts[current]) {
       document.getElementById("question").textContent = "Charting next depth...";
       document.getElementById("guess-form").style.display = "none";
-      const q = nextPrefetch ? await nextPrefetch : await fetchOneAIQuestion(current);
+      const q = (await nextPrefetch) || (await fetchNextQuestion());
       prompts[current] = q;
       nextPrefetch = null;
       document.getElementById("guess-form").style.display = "block";
     }
     if (currentMode === "ai" && current + 1 < 7 && !nextPrefetch) {
-      nextPrefetch = fetchOneAIQuestion(current + 1).catch(function() { return null; });
+      nextPrefetch = fetchNextQuestion().catch(function() { return null; });
     }
     const activePrompt = prompts[current];
     if (!activePrompt) throw new Error("Prompt data was missing.");
@@ -358,7 +314,7 @@ handleTimeout();
 }
 }, 100);
 } catch (err) {
-document.getElementById("question").textContent = "Generation stopped";
+document.getElementById("question").textContent = "Could not load question";
 showError("Error: " + err.message);
 }
 }
@@ -416,12 +372,8 @@ if (!prompt) return;
 history.push("❌");
 let gemName = "";
 try {
-const res = await fetch(API_URL + "/api/guess", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ promptId: prompt.id, guess: "", startedAt: startedAt })
-});
-const data = await res.json();
+const { checkGuess } = await krillion;
+const data = await checkGuess(prompt.id, "");
 if (data.bestGem) gemName = data.bestGem;
 } catch (e) {}
 addLogCard("❌", "Out of oxygen!", "", "", "0m", gemName);
@@ -444,12 +396,8 @@ input.classList.remove("invalid-flash");
 btn.disabled = true;
 btn.textContent = "SCANNING...";
 try {
-const res = await fetch(API_URL + "/api/guess", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ promptId: prompt.id, guess: trimmed, startedAt: startedAt, confirmed: Boolean(confirmed) })
-});
-const result = await res.json();
+const { checkGuess } = await krillion;
+const result = await checkGuess(prompt.id, trimmed);
 if (result.needsConfirm && result.suggestion) {
 isChecking = false;
 btn.disabled = false;
@@ -494,7 +442,7 @@ hint.textContent = "⚠️ Sonar glitch — try submitting again!";
 }
 }
 function copyShare() {
-const label = currentMode === "daily" ? "Daily Dive" : "Infinite AI Dive";
+const label = currentMode === "daily" ? "Daily Dive" : "Infinite Dive";
 const text = "🦐 KRILLION (" + label + ") — " + (totalPoints * 10).toLocaleString() + "m\n" + history.join(" ");
 navigator.clipboard.writeText(text);
 alert("Dive log copied to clipboard!");

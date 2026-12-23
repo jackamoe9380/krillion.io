@@ -52,6 +52,8 @@ function editDistance(a, b) {
     (_, i) => i
   );
 
+  let beforePrevious;
+
   for (let i = 1; i <= a.length; i++) {
     const current = [i];
 
@@ -63,8 +65,13 @@ function editDistance(a, b) {
         previous[j] + 1,
         previous[j - 1] + cost
       );
+
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        current[j] = Math.min(current[j], beforePrevious[j - 2] + 1);
+      }
     }
 
+    beforePrevious = previous;
     previous = current;
   }
 
@@ -224,11 +231,17 @@ export async function dailyQuestions(
   return today.map(publicPrompt);
 }
 
+// Exact match first, then ignoring a simple plural.
+function findListed(answers, text) {
+  const singular = s => s.replace(/ies$/, "y").replace(/([^s])s$/, "$1");
+  const clean = compactNormalize(text);
+  return answers.find(a => compactNormalize(a.canonical) === clean) ||
+    answers.find(a => singular(compactNormalize(a.canonical)) === singular(clean));
+}
+
 // Returns an accepted answer, or null if rejected or the Worker is unreachable.
 async function askJudge(prompt, guess) {
-  const samples = [...prompt.answers]
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 18)
+  const samples = prompt.answers
     .map(a => `${a.canonical} (${a.tier})`)
     .join(", ");
 
@@ -243,9 +256,7 @@ async function askJudge(prompt, guess) {
     if (verdict.valid !== true) return null;
 
     // If the judge means a listed answer, use the file's tier.
-    const listed = prompt.answers.find(a =>
-      compactNormalize(a.canonical) === compactNormalize(verdict.canonical)
-    );
+    const listed = findListed(prompt.answers, verdict.canonical);
     return listed || {
       canonical: verdict.canonical,
       tier: verdict.tier,
@@ -266,10 +277,7 @@ export async function checkGuess(promptId, guess) {
   const clean = compactNormalize(guess);
   if (!clean) return { valid: false, reason: "No answer entered", points: 0, bestGem };
 
-  const singular = s => s.replace(/ies$/, "y").replace(/([^s])s$/, "$1");
-  let match =
-    prompt.answers.find(a => compactNormalize(a.canonical) === clean) ||
-    prompt.answers.find(a => singular(compactNormalize(a.canonical)) === singular(clean));
+  let match = findListed(prompt.answers, guess);
 
   if (!match && guess.length <= 80) match = await askJudge(prompt, guess);
 

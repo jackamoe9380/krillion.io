@@ -17,7 +17,7 @@ jobs:
 
       - name: Download the latest questions
         run: |
-          curl -fsSL -o /tmp/dives.json https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_dives.json
+          curl -fsSL -o /tmp/dives.json https://raw.githubusercontent.com/Jackamoe9380/krillion-dataset/main/data/krillion_dives.json
           # Stop here if the download is broken or empty
           jq -e 'type == "array" and length > 0' /tmp/dives.json > /dev/null
           mkdir -p data

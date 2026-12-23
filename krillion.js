@@ -179,12 +179,18 @@ function mapKrillionTier(name) {
 
 let loading;
 
+const LIVE_URL = "https://raw.githubusercontent.com/StruggleYang/krillion-dataset/main/data/krillion_dives.json";
+
+async function getJson(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error("Could not load " + url);
+  return res.json();
+}
+
 function load() {
-  loading ||= fetch(new URL("./data/krillion_dives.json", import.meta.url))
-    .then(r => {
-      if (!r.ok) throw new Error("Could not load the question file");
-      return r.json();
-    })
+  // Newest dives from the source; your repo's copy is the backup.
+  loading ||= getJson(LIVE_URL)
+    .catch(() => getJson(new URL("./data/krillion_dives.json", import.meta.url)))
     .then(dives => dives.flatMap(dive => dive.prompts.map((p, i) => ({
       id: `${dive.n}-${i}`,
       date: dive.date,

@@ -221,14 +221,24 @@ export async function nextQuestion(seenIds = []) {
   return publicPrompt(pick(unused.length ? unused : all));
 }
 
-// The 7 questions for a date (YYYY-MM-DD, US Eastern), or the newest dive.
+// Turns text into a repeatable "random" number (FNV-1a hash).
+function hash(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+// Daily mix: 7 past questions, the same for everyone on a date (YYYY-MM-DD, US Eastern).
 export async function dailyQuestions(
   date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date())
 ) {
   const all = await load();
-  let today = all.filter(p => p.date === date);
-  if (!today.length) today = all.filter(p => p.date === all[0].date);
-  return today.map(publicPrompt);
+  return all
+    .filter(p => p.date < date)
+    .map(p => ({ p, order: hash(date + p.id) }))
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 7)
+    .map(x => publicPrompt(x.p));
 }
 
 // Exact match first, then ignoring a simple plural.
